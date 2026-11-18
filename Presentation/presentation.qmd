@@ -1,0 +1,642 @@
+---
+title: "ALICE: Mutual Information Without Training"
+subtitle: "A zero-shot estimator for small neuroscience datasets, and how to use it"
+author: "**Giulio Franzese** (EURECOM, Data Science Department)"
+date: ""
+format:
+  revealjs:
+    theme: default
+    slide-number: true
+    scrollable: true
+    smaller: true
+    fig-align: center
+    transition: slide
+    chalkboard: false
+    controls: true
+    code-line-numbers: false
+    highlight-style: github
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+    title-slide-attributes:
+      data-background-image: assets/logo/eurecom.png
+      data-background-size: "18%"
+      data-background-position: "bottom 30px right 40px"
+include-in-header:
+  text: |
+    <style>
+    .bio-conclusion {
+      background-color: #E8F4FD;
+      border-left: 3px solid #4A90D9;
+      color: #1a3a5c;
+      padding: 0.4em 0.8em;
+      border-radius: 4px;
+      margin: 0.4em 0;
+      font-size: 0.92em;
+    }
+    .bio-conclusion strong { color: #2c6fad; }
+    .proposal {
+      background-color: #FFF6E5;
+      border-left: 3px solid #E0962A;
+      color: #5a3d0a;
+      padding: 0.4em 0.8em;
+      border-radius: 4px;
+      margin: 0.4em 0;
+      font-size: 0.92em;
+    }
+    .proposal strong { color: #a8660a; }
+    .tag-done, .tag-idea {
+      display: inline-block;
+      font-size: 0.6em;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.1em 0.6em;
+      border-radius: 1em;
+      vertical-align: middle;
+      margin-left: 0.5em;
+    }
+    .tag-done { background: #E8F4FD; color: #2c6fad; border: 1px solid #4A90D9; }
+    .tag-idea { background: #FFF6E5; color: #a8660a; border: 1px solid #E0962A; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 0.6em;
+      align-items: stretch;
+      margin: 0.8em 0;
+      text-align: center;
+    }
+    .pipeline .box {
+      border: 1.5px solid #4A90D9;
+      border-radius: 8px;
+      padding: 0.6em 0.7em;
+      background: #F7FBFF;
+      font-size: 0.85em;
+    }
+    .pipeline .box .head { font-weight: 700; color: #2c6fad; margin-bottom: 0.3em; }
+    .pipeline .arrow { align-self: center; font-size: 1.6em; color: #4A90D9; }
+    .small { font-size: 0.8em; color: #555; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: {
+        tags: 'ams',
+        macros: {
+          E:    "{\\mathbb{E}}",
+          bbR:  "{\\mathbb{R}}",
+          cC:   "{\\mathcal{C}}",
+          MI:   "{\\mathrm{I}}",
+          KL:   ["{\\mathrm{KL}\\!\\left[#1\\;\\|\\;#2\\right]}", 2],
+          norm: ["{\\left\\| #1 \\right\\|}", 1],
+          TE:   "{\\mathrm{TE}}",
+          TC:   "{\\mathrm{TC}}",
+          DTC:  "{\\mathrm{DTC}}"
+        }
+      }
+    };
+    </script>
+---
+
+## Joint Work
+
+![](figures/alice_banner.png){width=75% fig-align="center"}
+
+::: {style="text-align:center;"}
+**Giulio Franzese**, **Simone Rossi**, **Pietro Michiardi** (EURECOM)
+
+*ALICE: In-context, Zero-shot, Mutual Information Estimation*, arXiv:2609.34962
+
+Code: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice) · Checkpoint: `eurecom-probai/alice-1.0-base` on Hugging Face
+:::
+
+---
+
+## Plan
+
+1. **The question**: how much does one recorded quantity tell us about another?
+2. **ALICE**: one pretrained model that answers it from a few hundred samples, with no training.
+3. **Evidence**: a benchmark with known ground truth, and three analyses on real data (mouse visual cortex, single-cell signaling, DNA).
+4. **Usage**: what to put in, what comes out, and what to watch for.
+5. **Your data**: where I think it applies in brain-machine interfaces, spinal cord injury recovery, and cell cultures.
+
+::: {.small}
+Slides tagged [published]{.tag-done} report results from the paper. Slides tagged [proposal]{.tag-idea} are analyses I think are worth running on your data. They have not been run.
+:::
+
+# The Question
+
+## A Question Every Recording Raises
+
+"How much does **A** tell us about **B**?"
+
+| A | B | Setting |
+|---|---|---|
+| Motor cortex population activity | Intended movement | BMI decoding |
+| Channel 17 | Hand velocity | Electrode selection |
+| Stimulation amplitude and frequency | Evoked EMG | Spinal stimulation |
+| Cortical activity | Muscle activity below the lesion | Recovery after injury |
+| Applied stimulus or drug dose | Culture response | Cell cultures |
+| Area 1, area 2, ..., area $N$ | (each other) | Redundancy and synergy |
+
+Correlation answers this for linear relations between two scalars. A decoder answers it for one specific model class.
+
+**Mutual information** answers it for any relation, between variables of any dimension, in one number.
+
+---
+
+## Mutual Information in One Slide
+
+$$\MI(X;Y)=\KL{p_{XY}}{p_X\otimes p_Y}=\E\!\left[\log\frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)}\right]$$
+
+- $\MI(X;Y)=0$ **if and only if** $X$ and $Y$ are independent. Zero correlation does not imply this.
+- **Invariant to invertible transformations** of $X$ or of $Y$: log-transforming firing rates, z-scoring, or changing units leaves the value unchanged.
+- $X$ and $Y$ can be **vectors**: a whole population, a whole trajectory.
+- **Units**: nats, or bits after dividing by $\ln 2$. One bit distinguishes two equally likely conditions without error.
+- **Decoder-independent ceiling**: no decoder of $X$ from $Y$ can extract more than $\MI(X;Y)$. A decoder that performs below it leaves information unused; a signal with low $\MI$ cannot be rescued by a better decoder.
+
+::: {.bio-conclusion}
+For a BMI, $\MI(\text{neural activity};\text{movement})$ separates two questions that decoding accuracy mixes: how much information the recording carries, and how much of it the decoder uses.
+:::
+
+---
+
+## Why It Is Rarely Used on Real Recordings
+
+Estimating $\MI$ from samples is hard: it depends on the full joint density, in high dimension.
+
+- **Classical estimators** (binning, nearest neighbors, Gaussian fits) degrade quickly beyond a few dimensions or under non-Gaussian data.
+- **Neural estimators** (MINE, InfoNCE, MINDE, ...) are accurate, with two costs:
+  - one network must be **trained and tuned for every distribution** under study;
+  - accuracy requires **tens to hundreds of thousands of samples**.
+
+::: {.columns}
+::: {.column width="50%"}
+**What neural estimators assume**
+
+- $10^4$ to $10^5$ paired samples
+- one training run per question
+- a GPU and hyperparameter tuning each time
+:::
+::: {.column width="50%"}
+**What an experiment provides**
+
+- a few hundred trials per session
+- hundreds of questions: per channel, per area, per time window, per day
+- a different distribution every session
+:::
+:::
+
+::: {.bio-conclusion}
+In the mouse dataset analyzed later, one session provides about 150 to 200 independent trials per condition. Earlier work had to pool all 72 sessions to train a single estimator, which removes every per-animal and per-day comparison.
+:::
+
+# ALICE
+
+## One Pretrained Model, No Training on Your Data
+
+<div class="pipeline">
+<div class="box"><div class="head">Your data</div>A table of samples.<br>Rows: trials.<br>Columns: variables.<br>Two column blocks, $X$ and $Y$.</div>
+<div class="arrow">→</div>
+<div class="box"><div class="head">ALICE (frozen)</div>One Transformer, trained once on synthetic distributions.<br>A few forward passes.</div>
+<div class="arrow">→</div>
+<div class="box"><div class="head">Estimate</div>$\widehat{\MI}(X;Y)$ in nats,<br>with a Monte Carlo standard error.</div>
+</div>
+
+- **Zero-shot**: no gradient step on your data. The samples are given to the model as *context*, in the same way a language model is given a prompt.
+- **Any shape**: the same weights handle any number of columns and any number of rows, from about a hundred to tens of thousands.
+- **Trained on synthetic data only**: Gaussian and Student-t bases, copula mixtures, warped mixtures, random regressions, manifolds. No neural, biological, or genomic data.
+- **A few forward passes per estimate**, so thousands of estimates (per session, per channel, per time window) are practical.
+
+---
+
+## How It Works: Velocity Fields
+
+A distribution can be represented by a **velocity field**: mix a clean sample $z_0$ with Gaussian noise $\epsilon$,
+
+$$z_t=(1-t)\,z_0+t\,\epsilon,\qquad v_t(z)=\E\!\left[z_0-\epsilon \mid z_t=z\right],$$
+
+and ask in which direction the clean sample lies. This is the object that flow-matching generative models learn.
+
+**Mutual information is a difference of velocity fields**:
+
+$$\MI(X;Y)=\int_0^1\frac{1-t}{t}\;\E\Big[\norm{v_t(z_t)|_X-v_t(x_t\mid y_0)}^2+\norm{v_t(z_t)|_Y-v_t(y_t\mid x_0)}^2\Big]\,dt$$
+
+- $v_t(z_t)$: denoise $X$ and $Y$ together.
+- $v_t(x_t\mid y_0)$: denoise $X$ when $Y$ is shown clean.
+- If knowing $Y$ does not change how $X$ is denoised, the two fields agree and $\MI=0$.
+
+Earlier estimators (MINDE) train a network to learn these fields for one distribution. **ALICE predicts them directly from the context samples.**
+
+---
+
+## How It Works: In-Context Estimation
+
+::: {.columns}
+::: {.column width="55%"}
+**Training (once, by us)**
+
+- Draw a synthetic distribution; draw $n$ samples as context.
+- Noise some coordinates of one further sample.
+- Train the model to predict the velocity $z_0-\epsilon$ on the noised coordinates.
+
+The only way to succeed across thousands of distributions is to infer the distribution from the context.
+
+**Inference (by you)**
+
+- Context: your samples.
+- Three masked queries per evaluation point give the joint field and the two conditional fields.
+- The identity on the previous slide turns them into $\widehat{\MI}$.
+:::
+::: {.column width="45%"}
+**Design choices that affect usage**
+
+- One token per scalar, no positional encoding: **row order and column order do not change the estimate**.
+- A learned bottleneck keeps cost **linear in the number of samples**.
+- A relation graph built from the context tells the model **which columns depend on which**.
+- Each column is rank-normalized against the context before entering the model: **scale, units, and monotone transformations have no effect**.
+:::
+:::
+
+# Evidence
+
+## Benchmark with Known Ground Truth [published]{.tag-done}
+
+40 tasks from the "Beyond Normal" suite (Czyż et al., 2023): joint widths 2 to 100, heavy tails, nonlinear warps, closed-form $\MI$. Every estimator receives the same samples.
+
+![](figures/czyz_category_mae_v3.png){width=88% fig-align="center"}
+
+::: {.small}
+Mean absolute error in nats, lower is better. Rows: 1k, 5k, 10k samples. Columns: task families. Stars mark the lowest error. Competitors are trained and tuned on each task; ALICE is not.
+:::
+
+---
+
+## The Small-Data Regime [published]{.tag-done}
+
+::: {.columns}
+::: {.column width="58%"}
+Mean absolute error over the 40 tasks, in nats:
+
+| Estimator | 1k samples | 5k | 10k |
+|---|---|---|---|
+| **ALICE Base** (zero-shot) | **0.092** | **0.063** | **0.060** |
+| MINDE (trained per task) | 0.353 | 0.070 | 0.065 |
+| InfoNCE (trained per task) | 0.887 | 0.123 | |
+| Best competitor at 1k (CCA) | 0.195 | | |
+| InfoAtlas (zero-shot) | 0.25 to 0.28 at every budget | | |
+
+- At **1k samples** ALICE has less than half the error of every other estimator.
+- Trained estimators need the step from 1k to 5k samples to become usable.
+- ALICE Small (19M parameters) stays at 0.10 nats; Base (85M) is better on wide tasks (joint width 50 and 100).
+:::
+::: {.column width="42%"}
+![](figures/model_flops_mae_v6.png){width=100%}
+
+::: {.small}
+Error against inference compute per task. Labels: total number of samples given to ALICE.
+:::
+:::
+:::
+
+---
+
+## Mouse Visual Cortex: The Setting [published]{.tag-done}
+
+::: {.columns}
+::: {.column width="62%"}
+**Data**: Allen Institute Visual Behavior Neuropixels. Mice perform a change-detection task; an image is flashed every 750 ms and occasionally changes.
+
+- 36 mice, 2 sessions each: one day with **familiar** images, one day with **novel** images.
+- Six visual areas recorded simultaneously (VISp, VISl, VISal, VISrl, VISam, VISpm).
+- Spike counts in five 50 ms windows after each flash, averaged over the units of each area: **one flash is one sample of six numbers**.
+
+**Quantity**: O-information, $\Omega=\TC-\DTC$.
+
+- $\Omega>0$: **redundancy** dominates; areas carry overlapping information.
+- $\Omega<0$: **synergy** dominates; information exists only in the joint pattern.
+
+**Protocol**: for each session, window, and flash type, ALICE receives **128 flashes** as context. No training on neural data.
+:::
+::: {.column width="38%"}
+![](figures/mouse.jpg){width=90%}
+
+::: {.bio-conclusion}
+**675 separate systems** estimated with one frozen model. A trained estimator would need 675 training runs, each on fewer than 200 independent samples.
+:::
+:::
+:::
+
+---
+
+## Mouse Visual Cortex: Results [published]{.tag-done}
+
+![](figures/oinfo_mouse_main_half_v1.png){width=78% fig-align="center"}
+
+::: {.small}
+Left: novel-image sessions, one thin line per mouse and flash type, medians in bold. Right: novel minus familiar session of each mouse, change flashes; median, interquartile band, signed-rank test per window.
+:::
+
+- Redundancy across the six areas peaks **100 to 150 ms** after the flash, when the visual response has reached all of them.
+- An image **change** produces more redundancy than a repeat: in **31 of 32** sessions at the peak, and not at all in the first window, before the response reaches cortex.
+- **Novelty** raises redundancy in **25 of 27** animals. With familiar images the effect of a change disappears.
+
+::: {.bio-conclusion}
+The dependence on experience is a new finding. It requires one estimate per session, which the earlier pooled analysis could not produce.
+:::
+
+---
+
+## Single-Cell Signaling: A Dose-Response Channel [published]{.tag-done}
+
+**Data** (Jetka et al., 2019): 15,632 cells, each stimulated with one of 11 concentrations of TNF-$\alpha$, imaged every 3 min for 2 h. Response: nuclear NF-$\kappa$B, 40 frames per cell. Between 536 and 1,307 cells per dose.
+
+![](figures/nfkb_main_v1.png){width=95% fig-align="center"}
+
+::: {.small}
+(a) Median response per dose. (b) Channel capacity of each single frame. (c) Capacity of the trajectory from minute 0 up to each frame.
+:::
+
+- A single frame carries at most about **1.2 bits** about the dose, at minutes 15 to 21, during the first translocation peak.
+- The trajectory carries **1.3 bits** and saturates after 12 frames: the dose is encoded in the timing and amplitude of the first peak.
+- Dynamics help where it is hard: for pairs of high doses, the probability of telling them apart rises from **0.56** (single frame) to **0.67** (trajectory).
+
+::: {.bio-conclusion}
+The structure of this experiment (a controlled input with a few levels, a noisy time-resolved response, about a thousand samples per level) is the structure of most stimulation experiments.
+:::
+
+---
+
+## DNA Sequences: Discrete Data [published]{.tag-done}
+
+::: {.columns}
+::: {.column width="52%"}
+**Question**: which positions of a DNA sequence tell whether it is a promoter?
+
+- 1,497 promoter and 1,497 non-promoter sequences of *Arabidopsis thaliana*, 251 bases each.
+- Slide a window of 6 bases along the sequence; estimate $\MI(\text{label};\text{window})$ at each position.
+- Context of 1,024 sequences per position.
+
+**Result**: the profile is flat near zero, rises sharply at the TATA-box, 30 to 32 bases upstream of the transcription start site, with a second peak on the start site itself.
+
+::: {.bio-conclusion}
+ALICE was trained on continuous data only. Discrete symbols and a binary label are handled through a fixed embedding, with no change to the model. The **sliding-window profile** is a general pattern: replace "position on the genome" with "time lag" or "electrode".
+:::
+:::
+::: {.column width="48%"}
+![](figures/promoter_profile_v2.png){width=100%}
+:::
+:::
+
+# Using ALICE
+
+## Step 1: Build a Table
+
+ALICE takes one matrix: **rows are independent samples, columns are variables**, split into an $X$ block and a $Y$ block.
+
+| What you want to know | One row is | $X$ columns | $Y$ columns |
+|---|---|---|---|
+| Information about movement in a population | one trial or time bin | hand velocity (2 to 3) | spike counts of $k$ channels or latent factors |
+| Tuning of one channel | one trial | target direction | spike count in a window |
+| Effect of stimulation | one pulse or train | amplitude, frequency | evoked EMG features |
+| Coupling between two areas | one trial | area A features | area B features |
+| Stimulus encoding in a culture | one stimulation | stimulus identity or dose | response features |
+
+Decisions that are yours, and that define the question:
+
+- **What a sample is.** Trials are close to independent. Consecutive time bins are not (see the practical notes).
+- **Which features.** Area-averaged counts, PCA or factor scores, band power. Keep the joint width moderate: the benchmark covers widths up to 100, and accuracy is best on the narrower ones.
+- **Which window and lag.** Each choice is one cheap estimate, so scanning windows and lags is the expected use.
+
+---
+
+## Step 2: Three Lines of Code
+
+```bash
+git clone https://github.com/eurecom-probai/alice && cd alice
+uv sync --locked
+```
+
+```python
+import math, torch
+from alice import load_model, estimate_mi_fast
+
+model = load_model("eurecom-probai/alice-1.0-base", device="cuda")
+
+# joint: (n_trials, d_x + d_y) float tensor, raw values, no preprocessing needed
+joint = torch.cat([velocity, spike_counts], dim=1)          # e.g. (600, 2 + 16)
+d_x = velocity.shape[1]
+
+mi, se = estimate_mi_fast(
+    model, joint,
+    slice(0, d_x),                 # X block: columns 0 .. d_x-1
+    slice(d_x, joint.shape[1]),    # Y block: the remaining columns
+    n_context=512,                 # rows that define the distribution
+    return_std=True,               # Monte Carlo standard error
+    generator=torch.Generator().manual_seed(0),
+)
+print(f"I(X;Y) = {mi / math.log(2):.2f} ± {se / math.log(2):.2f} bits")
+```
+
+- The rows are split into a **context** (defines the distribution) and an **evaluation set** (where the integral is computed). The two slices must be disjoint and cover every column.
+- Output is in **nats**. Divide by $\ln 2$ for bits.
+- Rank normalization is applied internally. Do not z-score, log-transform, or whiten for the sake of the estimator.
+- A tutorial notebook is in the repository: `notebooks/alice_mi_tutorial.ipynb`.
+
+---
+
+## Step 3: Scan
+
+Since one estimate costs a few forward passes, the natural unit of analysis is a **profile**:
+
+```python
+profile = []
+for lag in range(-10, 11):                       # neural activity leads or lags movement
+    joint = torch.cat([velocity[10:-10], counts_at_lag(lag)], dim=1)
+    profile.append(estimate_mi_fast(model, joint, slice(0, 2), slice(2, joint.shape[1]),
+                                    n_context=512))
+```
+
+The same loop runs over:
+
+- **time lags** between neural activity and behavior, or between two areas;
+- **time windows** after a stimulus (as in the mouse analysis);
+- **channels or electrodes**, one at a time or in groups;
+- **sessions or days**, to follow a quantity across learning or recovery;
+- **conditions**, to compare with a paired test across animals or sessions.
+
+::: {.bio-conclusion}
+Every published application above is this loop: 675 systems for the mouse data, one estimate per window position for DNA, one per frame and per dose for NF-$\kappa$B.
+:::
+
+---
+
+## Beyond Pairwise Mutual Information
+
+The model provides velocity fields; several quantities are built from the same fields.
+
+| Quantity | Question | Status |
+|---|---|---|
+| $\MI(X;Y)$ | How much do $X$ and $Y$ share? | `estimate_mi_fast` in the public package |
+| Per-condition divergence, **channel capacity**, pairwise discriminability | How many input levels can the response distinguish? | Used for NF-$\kappa$B in the paper; built on `velocity_field_masked` |
+| **Total correlation**, **O-information** | Do $N$ signals share information redundantly or synergistically? | Used for mouse cortex in the paper; built on `velocity_field_masked` |
+| Conditional MI, **transfer entropy** | Does the past of $X$ help predict $Y$ beyond the past of $Y$? | Two MI calls via the chain rule; not validated in the paper |
+
+Transfer entropy from the chain rule:
+
+$$\TE_{X\to Y}=\MI\big(Y_t;\,[Y_{\text{past}},X_{\text{past}}]\big)-\MI\big(Y_t;\,Y_{\text{past}}\big)$$
+
+::: {.small}
+The difference of two estimates carries the error of both, and time-series rows are autocorrelated. Treat this as an experiment to validate on simulated data first.
+:::
+
+---
+
+## Practical Notes from the Mouse Analysis
+
+These are the things that changed results when we got them wrong.
+
+1. **Match the context size across conditions.** The estimate depends on the context size. With 128 rows for one condition and 1,024 for the other, the two conditions differed by 0.12 nats *before the visual response reached cortex*. With matched contexts the spurious difference was 0.01 nats.
+2. **Use context from the same session.** Pooling context across animals mixes animal-specific activity levels, and the mixture is attributed to redundancy. It removed most of the familiar-versus-novel difference.
+3. **Count effective samples.** Repeated flashes 750 ms apart had lag-1 autocorrelation 0.47: about 1,450 rows were worth about 150 to 200 independent ones.
+4. **Split context and evaluation by contiguous blocks** when rows are autocorrelated, so that evaluation rows have no near copies in the context.
+5. **Run a shuffled control.** Permute the rows of one block independently: the true value is then zero, and what the estimator outputs is its bias floor at that width and context size.
+6. **Prefer paired comparisons.** Differences within a session or within an animal are more reliable than absolute values, since biases shared by both conditions cancel.
+
+---
+
+## Limitations
+
+- **Coverage.** ALICE is accurate on distributions that its synthetic training corpus resembles. A distribution far outside it can be mis-estimated, and the model does not signal this. The shuffled control and a simulated check with known ground truth are the available safeguards.
+- **Context-size bias.** A finite context gives a biased estimate; the bias shrinks as the context grows. Compare conditions at equal context size.
+- **Width.** Accuracy degrades for very wide joints with few samples. Reduce dimension first (area averages, factors) when the joint width approaches the number of rows.
+- **Dependence, not causation.** Mutual information is symmetric. Directed quantities require a time-lagged design, and their interpretation still needs care.
+- **Independent samples.** The estimator assumes independent rows. Autocorrelated rows reduce the effective sample size.
+- **Software.** Research code under a noncommercial license; only pairwise MI has a one-call interface today.
+
+# Your Data
+
+## Brain-Machine Interfaces [proposal]{.tag-idea}
+
+::: {.columns}
+::: {.column width="50%"}
+**How much information is on the array?**
+
+$\MI(\text{population};\text{kinematics})$ per session gives a ceiling that does not depend on the decoder. Decoder performance below the ceiling points to the decoder; a falling ceiling points to the recording.
+
+**Which channels, which features?**
+
+A profile over channels, or over feature types (threshold crossings, spike-band power, LFP bands), ranks them by information about the intended movement. Estimating groups of channels shows which ones are redundant with each other.
+
+**When?**
+
+A profile over lags between neural activity and movement locates the latency at which the information is maximal, per area.
+:::
+::: {.column width="50%"}
+**Stability across days**
+
+One estimate per session, from that session's trials only, follows the information content of the array over weeks. This is the regime where trained estimators fail: each session is a new distribution with a few hundred trials.
+
+**Learning and adaptation**
+
+During decoder adaptation or closed-loop training, does $\MI(\text{neural};\text{intent})$ rise, or does the same information get used better?
+
+::: {.proposal}
+**Requirements**: trial-aligned data, a few hundred trials per session, and a choice of low-dimensional features (tens of dimensions).
+:::
+:::
+:::
+
+---
+
+## Spinal Cord Injury and Stimulation [proposal]{.tag-idea}
+
+::: {.columns}
+::: {.column width="50%"}
+**Stimulation as a communication channel**
+
+Input: stimulation site, amplitude, frequency. Output: evoked EMG or kinematics. This is the NF-$\kappa$B experiment with different labels.
+
+- **Capacity** in bits: how many distinct motor outputs the available stimulation parameters can reliably select.
+- **Pairwise discriminability**: which parameter settings produce responses that cannot be told apart, and are therefore interchangeable.
+- **Time-resolved capacity**: at which latency after the pulse the response is most informative.
+
+**Muscle coordination**
+
+O-information across EMG channels quantifies whether muscles are driven redundantly (a shared command) or synergistically, per session and per condition.
+:::
+::: {.column width="50%"}
+**Tracking recovery**
+
+$\MI(\text{cortical activity};\text{EMG below the lesion})$, one estimate per session, gives a quantitative marker of how much descending information reaches the muscles:
+
+- across weeks of rehabilitation;
+- with stimulation on and off, within the same session (a paired comparison);
+- per muscle, to map which pathways recover first.
+
+A lagged version, as transfer entropy, addresses direction: cortex to muscle, and sensory feedback from muscle to cortex.
+
+::: {.proposal}
+**Open point**: I do not know your recording configurations. The number of repetitions per stimulation setting decides what is feasible; about a hundred per setting is a reasonable minimum.
+:::
+:::
+:::
+
+---
+
+## Cell Cultures [proposal]{.tag-idea}
+
+::: {.columns}
+::: {.column width="50%"}
+**Stimulus encoding**
+
+For cultures on multi-electrode arrays or under calcium imaging: $\MI(\text{stimulus};\text{response})$ and the channel capacity, for a set of stimulation sites or patterns. How many stimuli can the culture distinguish, and does that number change with maturation or treatment?
+
+**Dose-response under treatment**
+
+For pharmacological or signaling experiments, the NF-$\kappa$B analysis applies directly: a handful of doses, a time-resolved single-cell or single-well readout, and about a thousand samples per dose.
+:::
+::: {.column width="50%"}
+**Network organization over time**
+
+O-information across electrodes or regions of interest, per recording day: does the culture move from independent activity to redundant, synchronized activity, and do synergistic interactions appear?
+
+**Between compartments**
+
+For co-cultures or compartmentalized devices: $\MI$ and lagged $\MI$ between the two populations as a functional connectivity measure that does not assume linearity.
+
+::: {.proposal}
+**Open point**: cell-culture experiments often have few wells and many cells or events per well. Whether the sample is a well, a cell, or an event changes the question, and I would like to discuss it with the people who run them.
+:::
+:::
+:::
+
+---
+
+## Summary
+
+- **Mutual information** is a general, decoder-independent measure of how much one recorded quantity tells about another.
+- **ALICE** estimates it zero-shot: one pretrained model, a table of a few hundred to a few thousand samples, a few forward passes, no training.
+- On a ground-truth benchmark it has the **lowest error at 1k, 5k, and 10k samples**, by a factor of two at 1k.
+- On real data it reproduced known results and produced a new one: **per-session** estimates in mouse visual cortex show that redundancy across areas depends on stimulus novelty.
+- **To use it**: build the table, call `estimate_mi_fast`, scan over what you care about, match context sizes, run a shuffled control.
+
+::: {.proposal}
+**What I am looking for**: one dataset from each of your lines of work, with a question you already have an answer to (as a positive control) and one you do not.
+:::
+
+---
+
+## References
+
+1. Franzese, Rossi, Michiardi, *ALICE: In-context, Zero-shot, Mutual Information Estimation*, arXiv:2609.34962, 2026
+2. Franzese et al., *MINDE: Mutual Information Neural Diffusion Estimation*, ICLR 2024
+3. Bounoua et al., *S$\Omega$I: Score-based O-Information Estimation*, ICML 2024
+4. Czyż et al., *Beyond Normal: On the Evaluation of Mutual Information Estimators*, NeurIPS 2023
+5. Hu et al., *InfoAtlas: A Foundation Model for Zero-Shot Statistical Dependence Estimate*, ICML 2026
+6. Jetka et al., *Information-theoretic analysis of multivariate single-cell signaling responses*, PLOS Computational Biology 2019
+7. Rosas et al., *Quantifying high-order interdependencies via multivariate extensions of the mutual information*, Physical Review E 2019
+8. Venkatesh et al., *Gaussian Partial Information Decomposition: Bias Correction and Application to High-dimensional Data*, NeurIPS 2023
+9. Schreiber, *Measuring Information Transfer*, Physical Review Letters 2000
+10. Allen Institute, *Visual Behavior Neuropixels* dataset
+
+**Code and model**: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice) · `eurecom-probai/alice-1.0-base`

@@ -1,0 +1,18 @@
+# Quarto build output (render locally; sources are the .qmd files)
+/.quarto/
+_site/
+_freeze/
+*_files/
+Presentation/*.html
+site_libs/
+*.quarto_ipynb
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

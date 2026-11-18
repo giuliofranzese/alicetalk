@@ -1,0 +1,44 @@
+# alicetalk
+
+Quarto (reveal.js) talk on **using ALICE**, the zero-shot mutual-information
+estimator, on neuroscience data. Audience: a lab working on brain-machine
+interfaces and spinal cord injury recovery, with one member working on cell
+cultures.
+
+## Layout
+
+```
+Presentation/
+  presentation.qmd     the talk (single source of truth)
+  figures/             figures copied from the paper repo
+  assets/logo/         title-slide logo
+references/            git submodules, read-only source material
+  paper-fminfo/        ALICE paper (eurecom-probai/paper-fminfo)
+  Cajal/               Cajal 2026 lectures, the template for this deck
+```
+
+## Render
+
+```bash
+quarto render Presentation/presentation.qmd     # writes Presentation/presentation.html
+quarto preview Presentation/presentation.qmd    # live reload while editing
+```
+
+Rendered HTML and `*_files/` are gitignored.
+
+## References
+
+Clone with submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/giuliofranzese/alicetalk
+# or, in an existing clone
+git submodule update --init
+```
+
+Update a reference to its latest upstream commit with
+`git submodule update --remote references/paper-fminfo`.
+
+The public inference code shown in the talk is
+[eurecom-probai/alice](https://github.com/eurecom-probai/alice), with the
+checkpoint `eurecom-probai/alice-1.0-base` on Hugging Face.

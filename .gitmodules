@@ -1,0 +1,6 @@
+[submodule "references/paper-fminfo"]
+	path = references/paper-fminfo
+	url = https://github.com/eurecom-probai/paper-fminfo.git
+[submodule "references/Cajal"]
+	path = references/Cajal
+	url = https://github.com/giuliofranzese/Cajal.git
