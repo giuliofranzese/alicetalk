@@ -42,3 +42,14 @@ Update a reference to its latest upstream commit with
 The public inference code shown in the talk is
 [eurecom-probai/alice](https://github.com/eurecom-probai/alice), with the
 checkpoint `eurecom-probai/alice-1.0-base` on Hugging Face.
+
+## Paper figures
+
+The `tikz_*.png` figures are compiled from the TikZ sources of the paper:
+
+```bash
+python scripts/build_tikz.py references/paper-fminfo/iclr <build dir> <out dir>
+```
+
+It needs `pdflatex` and `pdftocairo` (MiKTeX or TeX Live) and does not modify
+the paper repository.

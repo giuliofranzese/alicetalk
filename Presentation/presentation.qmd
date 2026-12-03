@@ -144,14 +144,10 @@ include-in-header:
 
 ## Definition of Mutual Information
 
-The mutual information between two random variables $X$ and $Y$ is defined as:
-
 $$\MI(X;Y)=\KL{p_{XY}}{p_X\otimes p_Y}=\E\!\left[\log\frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)}\right]$$
 
-where:
-
-- $p_{XY}$ is the joint distribution of $X$ and $Y$;
-- $p_X\otimes p_Y$ is the product of the marginals: the distribution that $X$ and $Y$ would have if they were independent.
+- $p_{XY}$: the joint distribution of $X$ and $Y$.
+- $p_X\otimes p_Y$: what the joint would be if $X$ and $Y$ were independent.
 
 $X$ and $Y$ can be vectors: a whole population, a whole trajectory.
 
@@ -159,30 +155,13 @@ $X$ and $Y$ can be vectors: a whole population, a whole trajectory.
 
 ## Mutual Information as a Fundamental Measure
 
-- Imagine an omnipotent Daemon observing streams of data, **either** from the joint $p_{XY}$ **or** from the product of the marginals $p_X\otimes p_Y$.
-- The Daemon must decide which one. MI is the rate at which evidence against independence accumulates.
-- **MI = 0 if and only if $X$ and $Y$ are independent.** Correlation = 0 is compatible with strong nonlinear dependence.
-- **No decoder can extract more than $\MI(X;Y)$** about $X$ from $Y$.
+- **Zero if and only if $X$ and $Y$ are independent.** Correlation = 0 is compatible with strong nonlinear dependence.
+- **Invariant to invertible transformations**: $\MI(f(X);Y)=\MI(X;Y)$. Log-transforming firing rates, z-scoring, or changing units has no effect.
+- **A ceiling for every decoder**: no decoder can extract more than $\MI(X;Y)$ about $X$ from $Y$.
 
 ::: {.bio-conclusion}
-**BMI translation**: the intended movement is the message, and the recorded activity is the received signal. $\MI(\text{movement};\text{activity})$ is the amount of information on the array. Decoding accuracy tells how much of it one specific decoder uses.
+**BMI translation**: the intended movement is the message, and the recorded activity is the received signal. $\MI(\text{movement};\text{activity})$ is the information on the array, in bits. Decoding accuracy tells how much of it one specific decoder uses.
 :::
-
----
-
-## Mutual Information as a Fundamental Measure (cont.)
-
-**Invariance to invertible transformations**: for any invertible $f$,
-
-$$\MI(f(X);Y)=\MI(X;Y)$$
-
-- Log-transforming firing rates leaves MI unchanged.
-- Z-scoring, whitening, or changing units leaves MI unchanged.
-- Pearson correlation does not share this property.
-
-**Units**: nats, or bits after dividing by $\ln 2$.
-
-One bit separates two equally likely conditions without error. Two bits separate four.
 
 ---
 
@@ -239,7 +218,7 @@ Every distribution has its own denoiser. A sample that looks like noise is pulle
 
 ## MI Estimators...? (cont.)
 
-**Two distributions differ as much as their denoisers disagree:**
+**Our result** (MINDE, ICLR 2024): two distributions differ as much as their denoisers disagree.
 
 $$\KL{p^A}{p^B}=\int_0^1\frac{1-t}{t^3}\;\E_{p^A}\!\left[\norm{D^A_t(x_t)-D^B_t(x_t)}^2\right]dt$$
 
@@ -252,7 +231,7 @@ $$\MI(X;Y)=\int_0^1\frac{1-t}{t^3}\;\E\Big[\underbrace{\norm{D_t(x_t,y_t)|_X-D_t
 - If knowing $Y$ does not help to denoise $X$, the denoisers agree and $\MI=0$.
 - No $\log \E[\exp(\cdot)]$ to estimate.
 
-**MINDE** (ICLR 2024): train a neural network to be these denoisers. State of the art on difficult distributions.
+In MINDE, we train a neural network to be these denoisers: state of the art on difficult distributions.
 
 ---
 
@@ -295,7 +274,7 @@ $$\MI(X;Y)=\int_0^1\frac{1-t}{t^3}\;\E\Big[\underbrace{\norm{D_t(x_t,y_t)|_X-D_t
   <!-- ALICE region -->
   <rect x="102" y="130" width="700" height="328" rx="8" fill="#4A90D9" fill-opacity="0.13" stroke="#2c6fad" stroke-width="3"/>
   <!-- unlocked quadrant -->
-  <rect x="349" y="204" width="441" height="242" rx="8" fill="#4A90D9" fill-opacity="0.22" stroke="#2c6fad" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="349" y="204" width="441" height="204" rx="8" fill="#4A90D9" fill-opacity="0.22" stroke="#2c6fad" stroke-width="2" stroke-dasharray="8 5"/>
   <!-- open strip -->
   <rect x="814" y="204" width="134" height="254" rx="8" fill="none" stroke="#AAA" stroke-width="1.5" stroke-dasharray="5 5"/>
   <text x="881" y="318" text-anchor="middle" font-size="19" font-weight="700" fill="#888">open</text>
@@ -312,10 +291,13 @@ $$\MI(X;Y)=\int_0^1\frac{1-t}{t^3}\;\E\Big[\underbrace{\norm{D_t(x_t,y_t)|_X-D_t
   <text x="645" y="99" text-anchor="middle" font-size="17" fill="#7a4a08">variational: MINE, InfoNCE · diffusion: MINDE</text>
   <text x="645" y="121" text-anchor="middle" font-size="16" fill="#7a4a08">many samples · a GPU training run and hyperparameter tuning for every distribution</text>
   <text x="575" y="160" text-anchor="middle" font-size="15" fill="#2c6fad">ALICE: memory limits the number of samples</text>
-  <text x="570" y="290" text-anchor="middle" font-size="34" font-weight="700" fill="#2c6fad">ALICE</text>
-  <text x="570" y="326" text-anchor="middle" font-size="20" fill="#1a3a5c">complex distributions, scarce data</text>
-  <text x="570" y="358" text-anchor="middle" font-size="17" fill="#1a3a5c">a few hundred trials · tens of channels</text>
-  <text x="570" y="405" text-anchor="middle" font-size="17" fill="#2c6fad">no training, no tuning</text>
+  <text x="570" y="272" text-anchor="middle" font-size="34" font-weight="700" fill="#2c6fad">ALICE</text>
+  <text x="570" y="306" text-anchor="middle" font-size="20" fill="#1a3a5c">complex distributions, scarce data</text>
+  <text x="570" y="336" text-anchor="middle" font-size="17" fill="#1a3a5c">a few hundred trials · tens of channels</text>
+  <text x="570" y="368" text-anchor="middle" font-size="17" fill="#2c6fad">no training, no tuning</text>
+  <!-- where applications live -->
+  <path d="M362,214 A36,36 0 0 1 426,214 A36,36 0 0 1 490,214 A36,36 0 0 1 554,214 A36,36 0 0 1 618,214 A36,36 0 0 1 682,214 A36,36 0 0 1 746,214 A36,36 0 0 1 810,214 A36,36 0 0 1 874,214 A36,36 0 0 1 938,214 A36,36 0 0 1 938,272 A36,36 0 0 1 938,331 A36,36 0 0 1 938,390 A36,36 0 0 1 938,448 A36,36 0 0 1 874,448 A36,36 0 0 1 810,448 A36,36 0 0 1 746,448 A36,36 0 0 1 682,448 A36,36 0 0 1 618,448 A36,36 0 0 1 554,448 A36,36 0 0 1 490,448 A36,36 0 0 1 426,448 A36,36 0 0 1 362,448 A36,36 0 0 1 362,390 A36,36 0 0 1 362,331 A36,36 0 0 1 362,272 A36,36 0 0 1 362,214 Z" fill="#7B5EA7" fill-opacity="0.07" stroke="#7B5EA7" stroke-width="3" stroke-linejoin="round"/>
+  <text x="650" y="438" text-anchor="middle" font-size="20" font-weight="700" fill="#5d4385" stroke="#fff" stroke-width="5" paint-order="stroke">this is where many scientific applications live</text>
   <!-- axes -->
   <line x1="90" y1="470" x2="975" y2="470" stroke="#333" stroke-width="2.5" marker-end="url(#ah)"/>
   <line x1="90" y1="470" x2="90" y2="15" stroke="#333" stroke-width="2.5" marker-end="url(#ah)"/>
@@ -328,44 +310,6 @@ $$\MI(X;Y)=\int_0^1\frac{1-t}{t^3}\;\E\Big[\underbrace{\norm{D_t(x_t,y_t)|_X-D_t
 </svg>
 
 # ALICE {.center}
-
-## The Idea
-
-<div class="pipeline">
-<div class="box"><div class="head">Your data</div>A table of samples.<br>Rows: trials.<br>Columns: variables.<br>Two column blocks, $X$ and $Y$.</div>
-<div class="arrow">→</div>
-<div class="box"><div class="head">ALICE</div>One Transformer,<br>trained once on synthetic distributions.<br>A few forward passes.</div>
-<div class="arrow">→</div>
-<div class="box"><div class="head">Estimate</div>$\widehat{\MI}(X;Y)$ in nats,<br>with a Monte Carlo standard error.</div>
-</div>
-
-- **Zero-shot**: no gradient step on your data.
-- **Any shape**: any number of columns, and from about a hundred rows to tens of thousands.
-- **Out-of-distribution by design**: our model has seen synthetic data only.
-
----
-
-## Where ALICE Fits
-
-MI is an integral of differences between denoisers.
-
-... but do we know the denoisers? In general, **no**.
-
-**Solution so far** (MINDE) → train a network on the dataset to learn them.
-
-- One training run per distribution.
-- Thousands of samples to train on.
-
-**Our solution** → one model that outputs the denoiser of a distribution, given a handful of its samples.
-
-- No training on the dataset: the samples are an **input** of the model.
-- The identity of the previous slides is unchanged. Only the source of the denoisers changes.
-
-::: {.small}
-The paper and the code use the velocity field $v_t(x)=(D_t(x)-x)/t$, a rescaled denoiser.
-:::
-
----
 
 ## In-Context Learning
 
@@ -439,22 +383,47 @@ Three masks give the three denoisers of the MI identity:
 
 ## Training on Tasks
 
-One training step, basically a self-supervised procedure:
+::: {.columns}
+::: {.column width="46%"}
+![](figures/tikz_training.png){.nostretch width=86%}
+:::
+::: {.column width="54%"}
+One training episode:
 
 1. Draw a **task**: one synthetic distribution.
-2. Draw $n$ samples from it: the context.
-3. Draw one more sample, and corrupt some of its coordinates with noise: the query.
-4. Predict the clean values of the corrupted coordinates.
+2. Draw clean samples from it: the context.
+3. Draw one more sample, and add noise to some of its coordinates: the query.
+4. Predict the noised coordinates.
 
-- 128 tasks per step, 560,000 steps, context sizes from 128 to 2,048.
-- No MI labels are needed, and none are used.
-- A different distribution at every step: memorizing one is useless. To predict well, our model must infer the distribution from the context.
+A different distribution at every step: to predict well, our model must infer the distribution from the context.
+
+No MI labels are needed, and none are used.
+:::
+:::
+
+---
+
+## The Synthetic Tasks
+
+Every task is a joint distribution of $(X,Y)$, cheap to sample, with no MI label.
+
+::: {.tight}
+| Family | How a task is drawn | What it varies |
+|---|---|---|
+| **Copula mixtures** (40%) | 1 to 60 **Gaussian** or **Student-t** components; random low-rank or sparse correlations; random invertible warps | Dependence strength, heavy tails, multimodality, independent blocks |
+| **Latent warps** | Gaussian mixtures along a random curve, pushed through shifts, sinusoidal folds, and rotations | Nonlinear and non-invertible dependence |
+| **Random regressions** | $Y$ is a random smooth function of a Gaussian $X$, plus noise | Nonlinear conditional mean, controlled noise level |
+| **Manifolds** | Points on a curve or a surface, thickened by a small noise | Thin, near-singular supports |
+:::
+
+- Joint widths from 2 to 100: 70,000 tasks for each of 14 widths.
+- Simple to define and easy to extend: a new family is a new sampler.
 
 ---
 
 ## Synthetic Pretraining
 
-<svg viewBox="0 0 1000 470" style="width:100%; max-height:440px; font-family:inherit;" role="img" aria-label="Space of distributions: the training corpus as points, test distributions as stars between them">
+<svg viewBox="0 0 1000 470" style="width:100%; max-height:395px; font-family:inherit;" role="img" aria-label="Space of distributions: the training corpus as points, test distributions as stars between them">
 <path d="M120,235 C110,90 330,30 520,45 C720,40 900,110 890,250 C900,390 700,440 500,430 C300,445 125,380 120,235 Z" fill="#F4F6F8" stroke="#999" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="150" y="60" font-size="19" fill="#555">the space of joint distributions</text>
 <circle cx="302" cy="220" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
@@ -1157,59 +1126,982 @@ One training step, basically a self-supervised procedure:
 <text x="486" y="458" font-size="17" fill="#333">a test distribution, never seen in training</text>
 </svg>
 
-- **980,000 synthetic distributions**, joint widths from 2 to 100. No real data of any kind.
-- With enough points, a new distribution falls between the ones seen in training: **zero-shot** generalization, validated on a benchmark and on three applications.
+- **980,000 synthetic distributions.** No real data of any kind.
+- **Why does it work?** Our model cannot memorize a million distributions. It learns the procedure that turns samples into a denoiser, and the same procedure applies to a new distribution that falls between the ones seen in training: **zero-shot** generalization.
 
 ---
 
-## The Architecture
+## Synthetic Pretraining (cont.)
 
-**Requirement**: one set of weights for a table with any number of rows $n$ and any number of columns $d$.
+<svg viewBox="0 0 1000 400" style="width:100%; max-height:355px; font-family:inherit;" role="img" aria-label="The context positions the model in the space of distributions; the model outputs the denoiser there">
+<defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#D7263D"/></marker><marker id="ar3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2c6fad"/></marker></defs>
+<rect x="14" y="80" width="212" height="230" rx="10" fill="#fff" stroke="#bbb" stroke-width="1.5"/>
+<circle cx="131" cy="160" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="67" cy="183" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="176" cy="183" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="144" cy="161" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="51" cy="228" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="146" cy="159" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="79" cy="164" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="168" cy="171" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="135" cy="162" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="86" cy="155" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="65" cy="201" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="45" cy="225" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="65" cy="237" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="148" cy="161" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="63" cy="195" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="101" cy="167" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="78" cy="176" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="78" cy="229" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="68" cy="206" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="78" cy="245" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="62" cy="215" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="72" cy="182" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="63" cy="230" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="55" cy="222" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="127" cy="147" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="169" cy="181" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="53" cy="215" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="52" cy="251" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="129" cy="163" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="174" cy="190" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="68" cy="187" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="55" cy="247" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="59" cy="243" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="75" cy="166" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="64" cy="168" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="74" cy="175" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="132" cy="177" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="79" cy="172" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="99" cy="162" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="65" cy="185" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="57" cy="190" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="110" cy="150" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="181" cy="189" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="71" cy="256" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="67" cy="188" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="116" cy="165" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="116" cy="167" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="164" cy="181" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="124" cy="170" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="139" cy="167" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="64" cy="204" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="120" cy="154" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="63" cy="236" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="68" cy="188" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="145" cy="167" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="150" cy="154" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="146" cy="176" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="66" cy="185" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="155" cy="181" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="126" cy="165" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="87" cy="170" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="167" cy="168" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="69" cy="235" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="73" cy="245" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="63" cy="202" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="79" cy="177" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="146" cy="165" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="127" cy="158" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="60" cy="227" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<circle cx="70" cy="234" r="3.4" fill="#D7263D" fill-opacity="0.75"/>
+<text x="120" y="46" text-anchor="middle" font-size="19" font-weight="700" fill="#D7263D">i) the context</text>
+<text x="120" y="68" text-anchor="middle" font-size="15" fill="#555">a few hundred samples of your data</text>
+<g transform="translate(236,62) scale(0.54)" opacity="0.55">
+<path d="M120,235 C110,90 330,30 520,45 C720,40 900,110 890,250 C900,390 700,440 500,430 C300,445 125,380 120,235 Z" fill="#F4F6F8" stroke="#999" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="150" y="60" font-size="19" fill="#555">the space of joint distributions</text>
+<circle cx="302" cy="220" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="253" cy="181" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="430" cy="206" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="214" cy="233" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="219" cy="120" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="367" cy="182" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="355" cy="229" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="372" cy="250" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="300" cy="185" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="283" cy="143" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="256" cy="193" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="314" cy="259" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="325" cy="139" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="223" cy="238" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="450" cy="199" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="385" cy="142" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="254" cy="143" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="224" cy="207" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="244" cy="109" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="249" cy="242" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="371" cy="223" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="366" cy="235" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="398" cy="216" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="387" cy="118" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="246" cy="258" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="364" cy="240" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="275" cy="164" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="268" cy="239" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="211" cy="180" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="450" cy="130" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="267" cy="234" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="368" cy="204" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="317" cy="208" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="423" cy="227" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="286" cy="173" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="314" cy="195" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="232" cy="206" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="290" cy="227" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="469" cy="203" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="279" cy="182" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="411" cy="138" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="379" cy="260" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="307" cy="208" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="418" cy="110" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="344" cy="259" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="407" cy="211" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="454" cy="164" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="418" cy="180" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="337" cy="218" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="376" cy="123" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="450" cy="222" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="338" cy="137" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="273" cy="262" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="210" cy="239" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="386" cy="208" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="427" cy="257" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="266" cy="248" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="426" cy="173" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="205" cy="221" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="330" cy="252" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="339" cy="264" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="250" cy="232" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="191" cy="233" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="304" cy="190" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="469" cy="200" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="307" cy="129" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="215" cy="168" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="332" cy="231" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="218" cy="154" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="234" cy="145" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="202" cy="213" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="293" cy="103" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="197" cy="153" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="409" cy="236" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="445" cy="208" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="399" cy="253" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="444" cy="147" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="265" cy="229" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="373" cy="242" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="358" cy="239" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="245" cy="170" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="280" cy="151" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="372" cy="103" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="458" cy="215" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="207" cy="227" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="401" cy="258" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="356" cy="194" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="449" cy="220" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="468" cy="241" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="225" cy="200" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="317" cy="223" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="383" cy="216" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="299" cy="232" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="266" cy="191" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="329" cy="192" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="373" cy="249" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="352" cy="134" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="236" cy="211" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="251" cy="251" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="262" cy="223" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="446" cy="230" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="459" cy="225" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="312" cy="244" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="383" cy="263" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="440" cy="199" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="307" cy="243" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="229" cy="210" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="416" cy="196" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="349" cy="199" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="236" cy="143" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="293" cy="108" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="385" cy="175" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="473" cy="207" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="324" cy="112" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="199" cy="174" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="201" cy="134" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="340" cy="212" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="425" cy="239" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="242" cy="134" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="356" cy="111" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="309" cy="163" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="398" cy="207" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="311" cy="97" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="209" cy="189" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="309" cy="174" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="325" cy="137" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="395" cy="197" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="282" cy="143" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="285" cy="194" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="485" cy="178" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="385" cy="107" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="370" cy="290" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="403" cy="242" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="387" cy="121" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="344" cy="280" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="427" cy="194" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="378" cy="247" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="463" cy="187" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="450" cy="150" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="278" cy="233" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="267" cy="240" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="435" cy="260" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="324" cy="239" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="241" cy="247" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="244" cy="120" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="322" cy="161" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="331" cy="116" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="369" cy="176" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="300" cy="267" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="275" cy="144" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="366" cy="240" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="288" cy="176" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="278" cy="204" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="306" cy="220" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="202" cy="144" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="230" cy="231" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="408" cy="208" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="216" cy="184" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="311" cy="242" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="464" cy="164" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="463" cy="201" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="311" cy="201" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="401" cy="111" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="361" cy="212" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="439" cy="150" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="240" cy="212" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="341" cy="275" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="372" cy="215" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="347" cy="205" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="275" cy="218" r="3.2" fill="#4A90D9" fill-opacity="0.55"/>
+<circle cx="544" cy="199" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="633" cy="119" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="673" cy="135" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="438" cy="154" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="494" cy="85" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="510" cy="189" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="588" cy="84" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="640" cy="136" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="575" cy="238" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="501" cy="159" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="497" cy="89" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="594" cy="229" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="658" cy="159" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="553" cy="68" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="613" cy="219" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="510" cy="113" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="562" cy="161" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="614" cy="141" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="486" cy="199" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="636" cy="180" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="592" cy="194" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="453" cy="186" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="601" cy="151" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="554" cy="80" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="665" cy="146" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="547" cy="189" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="659" cy="117" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="594" cy="200" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="496" cy="180" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="619" cy="123" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="607" cy="82" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="525" cy="190" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="600" cy="219" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="649" cy="182" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="663" cy="100" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="639" cy="174" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="558" cy="193" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="556" cy="73" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="592" cy="110" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="555" cy="120" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="627" cy="208" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="442" cy="198" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="605" cy="89" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="447" cy="146" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="638" cy="164" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="674" cy="136" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="621" cy="124" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="591" cy="135" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="581" cy="202" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="553" cy="208" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="637" cy="149" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="539" cy="174" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="591" cy="166" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="541" cy="142" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="488" cy="191" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="513" cy="212" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="648" cy="94" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="573" cy="115" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="430" cy="193" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="518" cy="159" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="487" cy="97" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="497" cy="196" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="436" cy="146" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="608" cy="80" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="686" cy="123" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="649" cy="121" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="587" cy="116" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="457" cy="187" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="568" cy="199" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="606" cy="161" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="662" cy="163" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="575" cy="121" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="494" cy="123" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="448" cy="182" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="662" cy="160" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="564" cy="81" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="522" cy="161" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="635" cy="179" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="532" cy="119" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="518" cy="148" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="630" cy="120" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="556" cy="99" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="428" cy="152" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="601" cy="78" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="569" cy="114" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="559" cy="122" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="570" cy="189" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="631" cy="174" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="512" cy="94" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="630" cy="183" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="615" cy="99" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="664" cy="193" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="594" cy="110" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="476" cy="206" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="562" cy="127" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="458" cy="83" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="563" cy="154" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="470" cy="114" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="604" cy="177" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="651" cy="155" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="571" cy="207" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="507" cy="125" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="574" cy="187" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="639" cy="102" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="664" cy="152" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="518" cy="103" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="573" cy="229" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="520" cy="177" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="669" cy="153" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="580" cy="209" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="580" cy="125" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="689" cy="160" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="688" cy="144" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="556" cy="100" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="555" cy="177" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="515" cy="75" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="476" cy="123" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="556" cy="213" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="572" cy="149" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="555" cy="65" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="620" cy="136" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="466" cy="82" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="428" cy="149" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="442" cy="173" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="606" cy="220" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="592" cy="172" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="533" cy="175" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="515" cy="78" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="646" cy="186" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="634" cy="88" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="682" cy="114" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="590" cy="148" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="470" cy="91" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="596" cy="159" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="529" cy="198" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="530" cy="221" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="665" cy="128" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="632" cy="165" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="486" cy="204" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="590" cy="127" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="625" cy="128" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="640" cy="152" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="589" cy="214" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="550" cy="233" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="540" cy="104" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="663" cy="171" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="494" cy="120" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="593" cy="134" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="589" cy="184" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="466" cy="211" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="441" cy="125" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="524" cy="200" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="502" cy="99" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="583" cy="96" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="614" cy="131" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="526" cy="84" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="555" cy="195" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="547" cy="179" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="678" cy="202" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="683" cy="134" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="602" cy="214" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="526" cy="168" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="518" cy="90" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="615" cy="206" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="622" cy="115" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="498" cy="152" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="587" cy="74" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="495" cy="119" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="637" cy="168" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="502" cy="125" r="3.2" fill="#E0962A" fill-opacity="0.55"/>
+<circle cx="560" cy="246" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="691" cy="355" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="504" cy="308" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="722" cy="360" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="716" cy="335" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="526" cy="286" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="520" cy="356" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="559" cy="362" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="617" cy="324" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="723" cy="311" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="596" cy="348" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="745" cy="291" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="598" cy="335" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="671" cy="239" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="654" cy="392" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="689" cy="232" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="594" cy="285" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="680" cy="269" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="598" cy="317" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="622" cy="350" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="527" cy="323" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="783" cy="271" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="762" cy="270" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="652" cy="294" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="603" cy="267" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="650" cy="378" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="760" cy="272" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="527" cy="238" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="678" cy="236" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="494" cy="292" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="568" cy="290" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="598" cy="302" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="515" cy="299" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="765" cy="305" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="563" cy="239" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="671" cy="286" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="746" cy="295" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="557" cy="373" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="659" cy="280" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="559" cy="374" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="513" cy="296" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="545" cy="324" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="677" cy="252" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="482" cy="285" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="595" cy="352" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="568" cy="247" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="731" cy="261" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="717" cy="296" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="579" cy="231" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="547" cy="245" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="605" cy="257" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="645" cy="275" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="657" cy="213" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="691" cy="230" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="604" cy="360" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="561" cy="240" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="695" cy="297" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="737" cy="273" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="530" cy="254" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="595" cy="310" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="666" cy="309" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="764" cy="366" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="652" cy="302" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="650" cy="268" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="608" cy="220" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="530" cy="253" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="636" cy="382" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="762" cy="303" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="602" cy="381" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="595" cy="310" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="537" cy="338" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="554" cy="346" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="556" cy="345" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="591" cy="289" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="594" cy="235" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="768" cy="285" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="502" cy="343" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="529" cy="246" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="705" cy="305" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="715" cy="231" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="686" cy="224" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="711" cy="222" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="598" cy="316" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="686" cy="368" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="537" cy="258" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="639" cy="365" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="756" cy="334" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="524" cy="255" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="529" cy="314" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="685" cy="372" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="554" cy="337" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="743" cy="306" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="646" cy="263" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="648" cy="304" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="703" cy="253" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="674" cy="241" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="702" cy="226" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="662" cy="336" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="486" cy="277" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="664" cy="284" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="747" cy="367" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="542" cy="229" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="613" cy="306" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="645" cy="324" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="758" cy="252" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="651" cy="212" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="694" cy="292" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="590" cy="251" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="707" cy="334" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="579" cy="309" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="631" cy="286" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="785" cy="337" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="742" cy="247" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="766" cy="337" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="562" cy="306" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="601" cy="280" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="627" cy="251" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="635" cy="360" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="692" cy="267" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="602" cy="388" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="770" cy="323" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="560" cy="312" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="565" cy="364" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="709" cy="325" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="630" cy="254" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="671" cy="254" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="698" cy="254" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="695" cy="277" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="694" cy="362" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="670" cy="306" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="618" cy="330" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="684" cy="243" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="629" cy="243" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="683" cy="241" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="631" cy="296" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="701" cy="282" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="590" cy="333" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="737" cy="305" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="740" cy="335" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="573" cy="374" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="781" cy="327" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="529" cy="294" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="711" cy="295" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="644" cy="378" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="633" cy="266" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="542" cy="268" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="732" cy="249" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="533" cy="306" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="577" cy="309" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="708" cy="347" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="699" cy="232" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="679" cy="260" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="655" cy="258" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="511" cy="317" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="706" cy="231" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="780" cy="287" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="575" cy="261" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="548" cy="325" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="783" cy="281" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="693" cy="224" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="588" cy="260" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="495" cy="274" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="550" cy="291" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="609" cy="372" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="742" cy="292" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="587" cy="296" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="612" cy="358" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="742" cy="324" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="535" cy="283" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="524" cy="309" r="3.2" fill="#5BAA6B" fill-opacity="0.55"/>
+<circle cx="365" cy="366" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="314" cy="362" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="426" cy="287" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="353" cy="411" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="419" cy="331" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="461" cy="344" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="461" cy="341" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="430" cy="368" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="292" cy="262" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="382" cy="242" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="422" cy="252" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="398" cy="306" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="233" cy="317" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="412" cy="242" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="292" cy="329" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="297" cy="362" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="411" cy="248" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="431" cy="369" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="359" cy="305" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="473" cy="258" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="265" cy="354" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="308" cy="291" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="232" cy="300" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="345" cy="283" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="298" cy="374" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="454" cy="355" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="276" cy="284" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="289" cy="343" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="261" cy="313" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="520" cy="310" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="501" cy="257" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="469" cy="292" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="286" cy="321" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="291" cy="295" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="355" cy="315" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="355" cy="382" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="450" cy="264" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="277" cy="332" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="234" cy="301" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="433" cy="338" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="422" cy="337" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="289" cy="274" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="399" cy="268" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="445" cy="366" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="304" cy="299" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="501" cy="335" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="280" cy="346" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="507" cy="305" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="403" cy="267" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="244" cy="330" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="369" cy="298" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="257" cy="332" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="357" cy="346" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="333" cy="308" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="372" cy="342" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="349" cy="358" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="388" cy="329" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="467" cy="379" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="399" cy="301" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="401" cy="300" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="291" cy="394" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="313" cy="320" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="380" cy="274" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="334" cy="346" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="414" cy="299" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="362" cy="397" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="311" cy="304" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="445" cy="397" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="470" cy="365" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="376" cy="345" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="477" cy="376" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="516" cy="271" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="458" cy="353" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="332" cy="286" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="372" cy="276" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="362" cy="307" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="380" cy="253" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="422" cy="358" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="467" cy="327" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="449" cy="263" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="276" cy="347" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="456" cy="261" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="468" cy="272" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="498" cy="383" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="386" cy="289" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="387" cy="251" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="496" cy="298" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="373" cy="241" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="497" cy="347" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="438" cy="305" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="350" cy="261" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="500" cy="306" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="468" cy="340" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="365" cy="336" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="385" cy="358" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="465" cy="317" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="452" cy="379" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="272" cy="310" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="309" cy="273" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="446" cy="353" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="469" cy="347" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="337" cy="337" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="351" cy="345" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="534" cy="323" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="511" cy="318" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="329" cy="334" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="479" cy="275" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="347" cy="292" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="524" cy="327" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="450" cy="364" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="463" cy="370" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="364" cy="344" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="302" cy="375" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="379" cy="332" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="463" cy="248" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="289" cy="328" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="351" cy="305" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="254" cy="349" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="329" cy="332" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="467" cy="250" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="354" cy="383" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="328" cy="352" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="437" cy="310" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="310" cy="305" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="366" cy="365" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="502" cy="258" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="398" cy="292" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="368" cy="375" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="329" cy="299" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="449" cy="318" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="486" cy="361" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="286" cy="346" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="448" cy="336" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="496" cy="372" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="303" cy="313" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="416" cy="386" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="351" cy="310" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="246" cy="344" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="408" cy="292" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="495" cy="367" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="500" cy="301" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="397" cy="309" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="507" cy="332" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="375" cy="262" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="486" cy="269" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="445" cy="392" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="339" cy="260" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="378" cy="240" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="335" cy="300" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="496" cy="365" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="432" cy="361" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="420" cy="337" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="430" cy="387" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="357" cy="334" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="342" cy="253" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="338" cy="346" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="406" cy="319" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="344" cy="275" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="453" cy="271" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="471" cy="358" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="368" cy="318" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="271" cy="337" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="503" cy="324" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="251" cy="341" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="351" cy="293" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="357" cy="377" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="402" cy="314" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="472" cy="261" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="344" cy="337" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<circle cx="499" cy="308" r="3.2" fill="#9B6BC9" fill-opacity="0.55"/>
+<text x="205" y="120" text-anchor="end" font-size="19" font-weight="700" fill="#2c6fad">Copula mixtures</text>
+<text x="640" y="62" text-anchor="start" font-size="19" font-weight="700" fill="#a8660a">Latent warps</text>
+<text x="800" y="330" text-anchor="start" font-size="19" font-weight="700" fill="#3d7f4b">Manifolds</text>
+<text x="250" y="400" text-anchor="end" font-size="19" font-weight="700" fill="#6f45a0">Random regressions</text>
+<polygon points="455.0,220.0 459.0,229.5 469.3,230.4 461.4,237.1 463.8,247.1 455.0,241.8 446.2,247.1 448.6,237.1 440.7,230.4 451.0,229.5" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<text x="467" y="217" text-anchor="start" font-size="18" font-weight="700" fill="#D7263D" stroke="#fff" stroke-width="4" paint-order="stroke">benchmark</text>
+<polygon points="545.0,217.0 549.0,226.5 559.3,227.4 551.4,234.1 553.8,244.1 545.0,238.8 536.2,244.1 538.6,234.1 530.7,227.4 541.0,226.5" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<text x="559" y="258" text-anchor="start" font-size="18" font-weight="700" fill="#D7263D" stroke="#fff" stroke-width="4" paint-order="stroke">mouse cortex</text>
+<polygon points="470.0,135.0 474.0,144.5 484.3,145.4 476.4,152.1 478.8,162.1 470.0,156.8 461.2,162.1 463.6,152.1 455.7,145.4 466.0,144.5" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<text x="456" y="132" text-anchor="end" font-size="18" font-weight="700" fill="#D7263D" stroke="#fff" stroke-width="4" paint-order="stroke">cell signaling</text>
+<polygon points="700.0,200.0 704.0,209.5 714.3,210.4 706.4,217.1 708.8,227.1 700.0,221.8 691.2,227.1 693.6,217.1 685.7,210.4 696.0,209.5" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<text x="716" y="201" text-anchor="start" font-size="18" font-weight="700" fill="#D7263D" stroke="#fff" stroke-width="4" paint-order="stroke">DNA</text>
+</g>
+<circle cx="530" cy="187" r="17" fill="none" stroke="#D7263D" stroke-width="3"/>
+<circle cx="530" cy="187" r="6" fill="#D7263D"/>
+<text x="505" y="46" text-anchor="middle" font-size="19" font-weight="700" fill="#333">the space of distributions</text>
+<text x="505" y="68" text-anchor="middle" font-size="15" fill="#555">the context tells the model where we are</text>
+<path d="M228,195 C300,150 420,140 508,181" fill="none" stroke="#D7263D" stroke-width="2.5" marker-end="url(#ar2)"/>
+<rect x="776" y="80" width="212" height="230" rx="10" fill="#fff" stroke="#bbb" stroke-width="1.5"/>
+<circle cx="936" cy="184" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="882" cy="153" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="870" cy="159" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="877" cy="171" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="851" cy="162" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="896" cy="162" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="916" cy="153" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="821" cy="221" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="829" cy="187" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="891" cy="167" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="850" cy="165" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="940" cy="190" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="935" cy="178" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="829" cy="234" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="880" cy="164" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="821" cy="189" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="907" cy="167" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="835" cy="171" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="930" cy="182" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="831" cy="179" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="816" cy="216" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="861" cy="160" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="858" cy="156" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="888" cy="159" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="923" cy="181" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="830" cy="233" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="827" cy="234" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="860" cy="174" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="833" cy="187" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="823" cy="187" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="923" cy="174" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="917" cy="167" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="936" cy="183" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="922" cy="167" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="926" cy="164" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="829" cy="225" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="830" cy="222" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="843" cy="168" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="822" cy="210" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="870" cy="155" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="900" cy="165" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="829" cy="180" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="867" cy="163" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="867" cy="166" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="826" cy="256" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="910" cy="158" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="817" cy="196" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="829" cy="189" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="925" cy="162" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="834" cy="175" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="909" cy="169" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="831" cy="185" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="827" cy="198" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="812" cy="208" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="832" cy="185" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="929" cy="187" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="909" cy="170" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="831" cy="230" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="844" cy="164" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="825" cy="220" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="847" cy="156" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="863" cy="146" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="852" cy="171" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="814" cy="191" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="823" cy="234" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="898" cy="169" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="826" cy="229" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="821" cy="238" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="823" cy="208" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<circle cx="820" cy="232" r="3" fill="#D7263D" fill-opacity="0.3"/>
+<line x1="797" y1="102" x2="814" y2="121" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="791" y1="128" x2="810" y2="146" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="795" y1="160" x2="809" y2="182" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="793" y1="191" x2="808" y2="191" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="801" y1="219" x2="808" y2="211" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="796" y1="246" x2="813" y2="241" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="794" y1="282" x2="814" y2="265" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="822" y1="104" x2="833" y2="127" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="830" y1="126" x2="842" y2="147" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="824" y1="283" x2="825" y2="264" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="861" y1="102" x2="862" y2="128" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="856" y1="126" x2="861" y2="140" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="858" y1="192" x2="859" y2="179" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="857" y1="217" x2="838" y2="221" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="857" y1="251" x2="835" y2="254" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="853" y1="284" x2="835" y2="265" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="888" y1="96" x2="876" y2="120" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="890" y1="126" x2="885" y2="145" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="887" y1="191" x2="880" y2="177" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="887" y1="220" x2="882" y2="194" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="884" y1="247" x2="859" y2="239" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="882" y1="282" x2="858" y2="271" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="919" y1="100" x2="917" y2="126" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="918" y1="129" x2="916" y2="146" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="916" y1="217" x2="925" y2="196" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="919" y1="249" x2="928" y2="224" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="914" y1="279" x2="889" y2="272" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="946" y1="103" x2="933" y2="125" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="945" y1="133" x2="931" y2="153" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="942" y1="158" x2="931" y2="162" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="949" y1="222" x2="943" y2="200" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="943" y1="247" x2="942" y2="221" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="945" y1="282" x2="944" y2="256" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="979" y1="102" x2="962" y2="122" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="977" y1="126" x2="955" y2="141" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="975" y1="157" x2="952" y2="169" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="976" y1="191" x2="951" y2="190" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="973" y1="218" x2="953" y2="201" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="979" y1="245" x2="964" y2="224" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<line x1="979" y1="284" x2="969" y2="260" stroke="#2c6fad" stroke-width="1.8" marker-end="url(#ar3)"/>
+<text x="882" y="46" text-anchor="middle" font-size="19" font-weight="700" fill="#2c6fad">ii) the denoiser</text>
+<text x="882" y="68" text-anchor="middle" font-size="15" fill="#555">of that distribution, at any query</text>
+<path d="M552,181 C640,140 700,150 772,195" fill="none" stroke="#2c6fad" stroke-width="2.5" marker-end="url(#ar3)"/>
+<text x="120" y="335" text-anchor="middle" font-size="15" fill="#555">input</text>
+<text x="882" y="335" text-anchor="middle" font-size="15" fill="#555">output</text>
+</svg>
 
-<div class="pipeline" style="grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; font-size:0.88em;">
-<div class="box"><div class="head">Tokens</div>One token per entry of the table.<br>$n\times d$ for the context,<br>$d$ for the query.</div>
-<div class="arrow">→</div>
-<div class="box"><div class="head">Summaries</div>Each column is compressed into $K=128$ latent vectors.</div>
-<div class="arrow">→</div>
-<div class="box"><div class="head">Transformer</div>Attention within a column, then across columns along a relation graph.</div>
-<div class="arrow">→</div>
-<div class="box"><div class="head">Output</div>One number per coordinate of the query.</div>
-</div>
-
-- **Every weight is shared across rows and columns.** A wider table has more tokens, and the same parameters.
-- **No positional encodings.** The order of the rows and of the columns has no effect.
-- **Cost linear in $n$**, thanks to the latent summaries.
-- ALICE Base: 6 layers, 85M parameters, 5 days of training on two GPUs.
+- **i) The context positions us in the space of distributions.** No weights change: it is an input.
+- **ii) The model outputs the denoiser at that position**, evaluated at the query.
+- Another distribution: one forward pass. MINDE needs a training run for each point of this space.
 
 ---
 
-## The Architecture (cont.)
+## Architecture: Any Number of Rows
 
-**How do the columns talk to each other?** The dependence between columns changes with every distribution, and it is the quantity we are after.
+::: {.columns}
+::: {.column width="44%"}
+![](figures/tikz_induced_latents.png){.nostretch width=84%}
+:::
+::: {.column width="56%"}
+- **One token per entry of the table**: $n\times d$ tokens for the context, $d$ for the query.
+- Each column is summarized by $K=128$ **induced latents**, through two cross-attentions (CA).
+- The depth of the Transformer runs on the latents: the cost is **linear in the number of rows** $n$.
 
-**Relation graph**: one node per column, edges measured from the context.
-
-- For each pair of columns $(i,j)$: the covariance, over the context rows, of learned nonlinear features of the two columns.
-- Nonlinear features detect relations such as $x_j\approx x_i^2$, which correlation misses.
-- Each attention head turns it into a signed, gated edge. Information flows between two columns only along their edge.
-- Independent columns: the edge is close to zero.
 
 ::: {.bio-conclusion}
-The graph is recomputed from every new context. Its weights are shared across all pairs of columns: the same model works at joint width 2 and at joint width 100.
+Every weight is shared across rows and columns. A larger table has more tokens, and the same parameters (85M for ALICE Base).
+:::
+:::
+:::
+
+---
+
+## Architecture: Any Number of Columns
+
+::: {.columns}
+::: {.column width="34%"}
+![](figures/tikz_relation_graph.png){.nostretch width=92%}
+:::
+::: {.column width="66%"}
+**How do the columns talk to each other?** Their dependence changes with every distribution.
+
+- **Relation graph**: one node per column, edges measured from the context.
+- An edge is the covariance, over the context rows, of learned nonlinear features of two columns.
+- **Graph attention**: information flows between two columns along their edge. Independent columns: an edge close to zero.
+
+:::
+:::
+
+::: {.bio-conclusion}
+The weights of the graph are shared across all pairs of columns: the same model works at joint width 2 and at joint width 100.
 :::
 
 ---
 
 ## At Inference
 
+::: {.columns}
+::: {.column width="46%"}
+![](figures/tikz_inference.png){.nostretch width=100%}
+:::
+::: {.column width="54%"}
 Your data is the context. Nothing is trained.
 
-1. Split the rows: most become the **context**, a few become evaluation points.
-2. Encode the context **once**. It is reused by every query.
-3. For each evaluation point and each noise level: three masked queries, three denoisers.
-4. Average the squared differences: $\widehat{\MI}$.
+1. Split the rows: context and evaluation samples.
+2. Encode the context **once**.
+3. For each evaluation sample $i$: draw a noise level $t_i$, and ask three masked queries.
+4. Average over the $N$ evaluation samples.
+:::
+:::
 
-**Scale, units, and monotone transformations have no effect**: every column is rank-normalized against the context before it enters the model.
+$$\widehat{\MI}(X;Y)=\frac{1}{N}\sum_{i=1}^{N}\frac{1-t_i}{t_i^3}\Big[\norm{\hat D^{(i)}_{XY}\big|_X-\hat D^{(i)}_{X\mid Y}}^2+\norm{\hat D^{(i)}_{XY}\big|_Y-\hat D^{(i)}_{Y\mid X}}^2\Big]$$
+
+---
+
+## ALICE in One Picture
+
+![](figures/tikz_overview.png){.nostretch width=88% fig-align="center"}
+
+::: {.small}
+Velocity: a rescaled denoiser, $v_t(x)=(D_t(x)-x)/t$. It is the quantity used in the paper and in the code.
+:::
 
 ---
 
@@ -1286,46 +2178,69 @@ The same two axes on the benchmark. Mean absolute error in nats.
 **Classical**: fails on wide tasks at every budget (on width up to 4, KSG is at 0.06 with 1k samples and 0.03 with 10k). **Trained**: the best on wide tasks at 10k, unusable at 1k. **ALICE**: below 0.16 nats in the four quadrants.
 :::
 
-# Three Applications {.center}
+# Application 1: Mouse Visual Cortex {.center}
 
-## Example: Mouse Visual Cortex
+## The Experiment
 
 ::: {.columns}
 ::: {.column width="60%"}
 **Data**: Visual Behavior Neuropixels, Allen Institute.
 
-- A mouse watches an image flashed every 750 ms. Sometimes the image **changes**.
-- 36 mice, two sessions each: one day with **familiar** images, one day with **novel** images.
-- Six visual areas recorded simultaneously.
-- Spike counts in five windows of 50 ms after each flash, averaged over the units of an area.
-
-One flash is one sample of six numbers.
+- A mouse watches an image flashed for 250 ms every 750 ms. After several repeats, the image **changes**. The mouse earns water by licking after a change.
+- 36 mice, two sessions each: one day with **familiar** images, the next day with **novel** images.
+- Six visual areas recorded simultaneously with Neuropixels probes: VISp, VISl, VISal, VISrl, VISam, VISpm.
 :::
 ::: {.column width="40%"}
 ![](figures/mouse.jpg){.nostretch width=100%}
 :::
 :::
 
+**Question**: do the six areas carry overlapping information about a flash, or complementary information? Does it depend on what the mouse has already seen?
+
 ---
 
-## Example: Mouse Visual Cortex (cont.)
+## The Quantity: O-Information
 
-**Quantity**: O-information of the six areas.
-
-$$\Omega=\TC-\DTC$$
+$$\Omega=\underbrace{\TC}_{\text{total correlation}}-\underbrace{\DTC}_{\text{dual total correlation}}$$
 
 - $\Omega > 0$: **redundancy** dominates. The areas carry overlapping information.
 - $\Omega < 0$: **synergy** dominates. The information exists only in the joint pattern.
 
-**Protocol**: one estimate per session, per window, and per flash type. Context: **128 flashes** of that session.
+Both terms are integrals of squared denoiser differences, of the same form as MI:
 
-::: {.bio-conclusion}
-**What this unlocks**: 675 systems estimated with one model that never saw neural data. A trained estimator would require 675 training runs, each on fewer than 200 independent samples.
+- $\TC$: the joint against the six **marginals**;
+- $\DTC$: the joint against the six **conditionals**, each area given the clean values of the others.
+
+One model provides all of them: 13 denoisers per evaluation point.
+
+---
+
+## The Protocol
+
+- For every flash: spike counts in five windows of 50 ms, averaged over the units of each area. **One flash is one sample of six numbers.**
+- Change flashes and repeats are analyzed separately.
+- **One estimate per session, per window, and per flash type.** Context: 128 flashes of that session.
+
+::: {.columns}
+::: {.column width="50%"}
+**Previous analysis** (score-based, trained)
+
+- about 150 to 200 independent flashes per session: too few to train on
+- all 72 sessions pooled into one training set
+- no per-session estimate
+:::
+::: {.column width="50%"}
+**With ALICE**
+
+- 675 systems, each estimated from its own session
+- no training on neural data
+- paired comparisons: within a session, within a mouse
+:::
 :::
 
 ---
 
-## Mouse Visual Cortex: Results
+## Results: Novel Images
 
 ::: {.columns}
 ::: {.column width="60%"}
@@ -1336,101 +2251,141 @@ Left: novel-image sessions, one thin line per mouse and flash type, medians in b
 :::
 :::
 ::: {.column width="40%"}
+- $\Omega>0$ in every window and every mouse: the areas are **redundant**.
 - Redundancy peaks **100 to 150 ms** after the flash, when the response has reached all six areas.
-- A **change** of image produces more redundancy than a repeat, in **31 of 32** sessions.
-- **Novelty** raises redundancy in **25 of 27** animals.
+- A **change** produces more redundancy than a repeat: +0.42 nats at the peak, in **31 of 32** sessions.
+- No difference in the first window, before the response reaches the cortex.
 :::
-:::
-
-::: {.bio-conclusion}
-**Key finding**: the dependence on experience is new. It requires one estimate per session, and the pooled analysis has none.
 :::
 
 ---
 
-## Example: Single-Cell Signaling
+## Results: The Role of Experience
+
+::: {.columns}
+::: {.column width="52%"}
+![](figures/oinfo_mouse_appendix_v1.png){.nostretch width=100%}
+:::
+::: {.column width="48%"}
+- **Familiar images**: a change produces no extra redundancy at the peak, and less than a repeat in the late windows.
+- **Novel against familiar**, same mouse: +0.56 nats at the peak for change flashes, in **25 of 27** animals.
+- Where does the variability come from? Mouse identity 38%, experience 23%, flash type 8%, the estimator 10%.
+
+::: {.bio-conclusion}
+**Key finding**: a novel image drives a signal that is broadcast across the visual areas, and it fades with familiarity. The pooled analysis cannot see it.
+:::
+:::
+:::
+
+# Application 2: Single-Cell Signaling {.center}
+
+## The Experiment
 
 A cell is a communication channel: an extracellular stimulus is the input, and the response of a signaling pathway is the output.
 
-**Data** (Jetka et al., 2019): the NF-$\kappa$B pathway under TNF-$\alpha$.
+**Data** (Jetka et al., 2019): the NF-$\kappa$B pathway, which responds to the inflammatory cytokine TNF-$\alpha$.
 
-- 15,632 cells, each stimulated with one of **11 doses**.
+- 15,632 cells, each stimulated with one of **11 doses**, from 0 to 100 ng/ml.
 - Imaged every 3 min for 2 h: **40 frames** per cell.
+- Response: the nuclear-to-cytoplasmic ratio of NF-$\kappa$B.
 - Between 536 and 1,307 cells per dose.
 
-**Quantity**: the **channel capacity**, the maximum of $\MI(\text{dose};\text{response})$ over input distributions. It counts how many doses the cell can tell apart.
+**Question**: how many doses can a single cell tell apart? Does it use the dynamics of the response, or its amplitude at one time?
+
+---
+
+## The Quantities: Capacity and Discrimination
+
+MI depends on how often each dose is used. It decomposes over the doses:
+
+$$\MI(X;Y)=\sum_i p_i\,D_i,\qquad D_i=\KL{p(y\mid \text{dose } i)}{p(y)}$$
+
+- Each $D_i$ is a difference between two denoisers of the response: one given a context with the true doses, one given a context with the **doses shuffled**.
+- **Channel capacity**: the maximum of $\MI$ over the dose frequencies $p_i$, in bits. Computed from the $D_i$ by the Blahut-Arimoto algorithm.
+- **Probability of correct discrimination** of two doses from one cell: bracketed by the MI of that pair of doses.
 
 **Protocol**: contexts of 1,024 cells. No training on biological data.
 
 ---
 
-## Single-Cell Signaling: Results
+## Results: Capacity
 
-![](figures/nfkb_main_v1.png){.nostretch width=66% fig-align="center"}
+![](figures/nfkb_main_v1.png){.nostretch width=84% fig-align="center"}
 
-- One frame carries at most **1.2 bits**, at minutes 15 to 21.
-- The trajectory carries **1.3 bits** and saturates after 12 frames.
-- For pairs of high doses, the probability of correct discrimination rises from **0.56** with one frame to **0.67** with the trajectory.
+- **One frame** carries at most 1.2 bits, at minutes 15 to 21: the first translocation peak. The reference study reports about 1 bit.
+- **The trajectory** carries 1.3 bits, and saturates after the first 5 to 9 frames: the dose is encoded in the timing and amplitude of the first peak.
+
+---
+
+## Results: Which Doses Can Be Told Apart?
+
+![](figures/nfkb_pcd_v1.png){.nostretch width=84% fig-align="center"}
+
+::: {.small}
+Probability of correct discrimination for every pair of doses: from the frame at minute 21 (left), from the trajectory (center), and the gain from dynamics (right). 0.5 is chance.
+:::
+
+- Low doses: separable from a single frame.
+- High doses (0.5 ng/ml and above): 0.56 from a single frame, **0.67** from the trajectory. The amplitude of the first peak saturates, and the dynamics still separate them.
+
+# Application 3: DNA Promoters {.center}
+
+## The Experiment
+
+A **promoter** is the stretch of regulatory DNA that a gene needs to be expressed. It contains **motifs**: short patterns such as the TATA-box, about 30 bases upstream of the transcription start site (TSS).
+
+**Data**: *Arabidopsis thaliana* sequences from the EPD database.
+
+- 1,497 promoter and 1,497 non-promoter sequences.
+- 251 bases each, from 200 bases upstream of the TSS to 50 bases downstream.
+
+**Question**: which positions of the sequence tell whether it is a promoter?
+
+$$\MI(\text{promoter label};\;\text{window of 6 bases at position } s)\qquad\text{for every } s$$
+
+The label is binary and balanced: no window can carry more than $\ln 2\approx 0.69$ nats.
+
+---
+
+## From Bases to Numbers
+
+ALICE was trained on continuous data. DNA is a sequence of four symbols.
+
+- Each base is mapped to one real number by a fixed **injective** map, with a small jitter to break ties.
+- An injective map preserves MI exactly.
+- A window of 6 bases: a block of 6 columns. The label: a block of 1 column. Unequal block widths need no special treatment.
+
+**Protocol**: for each of the 246 window positions, a context of 1,024 label-window pairs, and 1,024 held-out pairs for evaluation.
 
 ::: {.bio-conclusion}
-**Why this is relevant here**: a controlled input with a few levels and a noisy time-resolved response. Most stimulation experiments have this structure.
+The whole dataset has 2,994 sequences: an order of magnitude below what trained neural estimators require.
 :::
 
 ---
 
-## Example: DNA Promoters
+## Results: The MI Profile
 
 ::: {.columns}
 ::: {.column width="52%"}
-**What MI is computed**: $\MI(\text{label};\text{window})$, between a window of 6 bases and the promoter label.
-
-- 1,497 promoter and 1,497 non-promoter sequences of *Arabidopsis thaliana*.
-- The window slides along the 251 bases.
-- Context: 1,024 sequences per position.
-
-**Result**: a sharp peak on the TATA-box, 30 to 32 bases upstream of the transcription start site.
-
-::: {.bio-conclusion}
-Discrete symbols and a binary label, in the out-of-distribution regime: our model was trained on continuous data only.
-:::
+![](figures/promoter_profile_v2.png){.nostretch width=100%}
 :::
 ::: {.column width="48%"}
-![](figures/promoter_profile_v2.png){width=100%}
+- Flat and near zero over the 200 bases upstream of the motif.
+- A sharp peak of 0.34 nats **32 bases upstream of the TSS**, inside the documented TATA-box band.
+- A second, smaller peak on the TSS itself: the initiator element.
+- The same position with windows of 4 bases.
+
+::: {.bio-conclusion}
+The trained competitor (INFO-SEDD, a discrete diffusion estimator) reports a single peak, with a substantially higher bias floor.
+:::
 :::
 :::
 
 # Using ALICE {.center}
 
-## Step 1: Build a Table
+## In Code
 
-One matrix. **Rows are independent samples, columns are variables**, split into an $X$ block and a $Y$ block.
-
-| Question | One row is | $X$ | $Y$ |
-|---|---|---|---|
-| Information about movement | one trial | hand velocity | spike counts of $k$ channels |
-| Tuning of one channel | one trial | target direction | spike count in a window |
-| Effect of stimulation | one pulse or train | amplitude, frequency | evoked EMG features |
-| Coupling between two areas | one trial | area A features | area B features |
-| Encoding in a culture | one stimulation | stimulus or dose | response features |
-
----
-
-## Step 1: Build a Table (cont.)
-
-Three decisions are yours. They define the question.
-
-- **What is a sample?** Trials are close to independent. Consecutive time bins are strongly correlated.
-- **Which features?** Area-averaged counts, factor scores, band power. Keep the joint width in the tens.
-- **Which window, which lag?** Each choice costs one estimate. Try many.
-
----
-
-## Step 2: Three Lines of Code
-
-```bash
-git clone https://github.com/eurecom-probai/alice && cd alice
-uv sync --locked
-```
+One table: rows are samples, columns are variables, split into an $X$ block and a $Y$ block.
 
 ```python
 import math, torch
@@ -1438,250 +2393,65 @@ from alice import load_model, estimate_mi_fast
 
 model = load_model("eurecom-probai/alice-1.0-base", device="cuda")
 
-# joint: (n_trials, d_x + d_y) float tensor of raw values
-joint = torch.cat([velocity, spike_counts], dim=1)          # e.g. (600, 2 + 16)
-d_x = velocity.shape[1]
+joint = torch.cat([x, y], dim=1)            # (n_samples, d_x + d_y), raw values
+d_x = x.shape[1]
 
 mi, se = estimate_mi_fast(
     model, joint,
-    slice(0, d_x),                 # X block: columns 0 .. d_x-1
-    slice(d_x, joint.shape[1]),    # Y block: the remaining columns
+    slice(0, d_x),                 # X block
+    slice(d_x, joint.shape[1]),    # Y block
     n_context=512,                 # rows that determine the distribution
     return_std=True,               # Monte Carlo standard error
 )
 print(f"I(X;Y) = {mi / math.log(2):.2f} ± {se / math.log(2):.2f} bits")
 ```
 
----
-
-## Step 2: Three Lines of Code (cont.)
-
-- The rows are split into a **context**, which determines the distribution, and an **evaluation set**, on which the integral is computed.
-- The two slices must be disjoint and cover every column.
-- The output is in **nats**. Divide by $\ln 2$ for bits.
-- Rank normalization is internal. There is no need to z-score, log-transform, or whiten.
-- A tutorial notebook comes with the repository: `notebooks/alice_mi_tutorial.ipynb`.
-
----
-
-## Step 3: Compute Profiles
-
-One estimate costs a few forward passes. The unit of analysis becomes a **profile**:
+One estimate costs a few forward passes, so a loop gives a whole profile:
 
 ```python
-profile = []
-for lag in range(-10, 11):                 # activity leads or lags movement
-    joint = torch.cat([velocity[10:-10], counts_at_lag(lag)], dim=1)
-    profile.append(estimate_mi_fast(model, joint, slice(0, 2),
-                                    slice(2, joint.shape[1]), n_context=512))
+profile = [estimate_mi_fast(model, torch.cat([x, y_at(w)], dim=1),
+                            slice(0, d_x), slice(d_x, d_x + d_y), n_context=512)
+           for w in windows]       # time windows, lags, channels, sessions
 ```
 
-The same loop runs over:
-
-- **time lags** between activity and behavior, or between two areas;
-- **time windows** after a stimulus;
-- **channels**, one at a time or in groups;
-- **sessions**, to follow a quantity across learning or recovery.
-
-::: {.bio-conclusion}
-Every application shown before is this loop: 675 systems for the mouse, one estimate per position for DNA, one per frame and per dose for NF-$\kappa$B.
-:::
-
 ---
 
-## Beyond Pairwise MI
-
-Our model provides denoisers. Several quantities follow from the same denoisers.
-
-| Quantity | Question | Status |
-|---|---|---|
-| $\MI(X;Y)$ | How much do $X$ and $Y$ share? | One call: `estimate_mi_fast` |
-| **Channel capacity**, pairwise discrimination | How many input levels can the response distinguish? | In the paper (NF-$\kappa$B) |
-| **O-information** | Redundancy or synergy among $N$ signals? | In the paper (mouse cortex) |
-| **Transfer entropy** | Does the past of $X$ help to predict $Y$? | Not validated yet |
-
-::: {.small}
-Capacity and O-information are built on `velocity_field_masked`; the public package has no one-call interface for them yet.
-:::
-
----
-
-## Beyond Pairwise MI (cont.)
-
-**Transfer entropy**: who drives whom?
-
-$$\TE_{X\to Y}=\MI\big(Y_t;\,X_{\text{past}}\mid Y_{\text{past}}\big)$$
-
-The chain rule turns it into two calls of the estimator:
-
-$$\TE_{X\to Y}=\MI\big(Y_t;\,[Y_{\text{past}},X_{\text{past}}]\big)-\MI\big(Y_t;\,Y_{\text{past}}\big)$$
-
-- The difference of two estimates carries the error of both.
-- Rows of a time series are autocorrelated.
-
-We have not validated this use. Simulated data with known ground truth comes first.
-
----
-
-## What We Learned the Hard Way
-
-Three mistakes from the mouse analysis, and their effect.
-
-1. **Different context sizes across conditions.** With 128 rows for one condition and 1,024 for the other, the two conditions differed by 0.12 nats before the visual response reached cortex. With matched contexts: 0.01 nats.
-2. **Context pooled across animals.** The animal-specific level of activity is attributed to redundancy. Most of the difference between familiar and novel sessions disappears.
-3. **Counting rows as samples.** Repeated flashes had a lag-1 autocorrelation of 0.47. About 1,450 rows were worth 150 to 200 independent ones.
-
----
-
-## What We Learned the Hard Way (cont.)
-
-Three habits that follow.
-
-4. **Split by contiguous blocks.** With autocorrelated rows, a random split places near copies of the evaluation rows in the context.
-5. **Run a shuffled control.** Permute the rows of one block. The true value is zero, and the output of the estimator is its bias at that width and context size.
-6. **Prefer paired comparisons.** Within a session or within an animal, the bias shared by the two conditions cancels.
-
----
-
-## Limitations
-
-- **Coverage.** A distribution far from the training corpus can be mis-estimated, without warning. The shuffled control and simulated data with known ground truth are the available safeguards.
-- **Context size.** A finite context gives a biased estimate. The bias shrinks as the context grows.
-- **Width.** Accuracy degrades on wide joints with few samples. Reduce the dimension first.
-- **Symmetry.** MI measures dependence. It says nothing about direction or causation.
-- **Independence.** The estimator assumes independent rows.
-- **Software.** Research code, noncommercial license.
-
-# Your Data {.center}
-
-## Brain-Machine Interfaces
-
-**How much information is on the array?**
-
-$$\MI(\text{population activity};\text{kinematics})\quad\text{per session}$$
-
-A ceiling that does not depend on the decoder.
-
-- Decoder performance below the ceiling: improve the decoder.
-- A falling ceiling: the recording is degrading.
-
-**Which channels? Which features? When?**
-
-- A profile over channels, or over feature types (threshold crossings, spike-band power, LFP bands).
-- A profile over lags between activity and movement, per area.
-- Groups of channels, to find the ones that are redundant with each other.
-
----
-
-## Brain-Machine Interfaces (cont.)
-
-**Stability across days**
-
-One estimate per session, from the trials of that session only. Each session is a new distribution with a few hundred trials: the regime where trained estimators fail.
-
-**Learning and adaptation**
-
-During closed-loop training, does $\MI(\text{activity};\text{intent})$ rise? Or is the same information used better?
-
-::: {.proposal}
-**What is needed**: trial-aligned data, a few hundred trials per session, and features with tens of dimensions.
-:::
-
----
-
-## Spinal Cord Injury and Stimulation
-
-**Stimulation is a communication channel.**
-
-Input: site, amplitude, frequency. Output: evoked EMG or kinematics. This is the NF-$\kappa$B experiment with different labels.
-
-- **Capacity**: how many distinct motor outputs can the protocol select?
-- **Pairwise discrimination**: which settings produce responses that cannot be told apart?
-- **Time-resolved capacity**: at which latency after the pulse is the response most informative?
-
-**Muscle coordination**
-
-O-information across EMG channels, per session: are the muscles driven by a shared command (redundancy), or does the information exist only in their joint pattern (synergy)?
-
----
-
-## Spinal Cord Injury and Stimulation (cont.)
-
-**Tracking recovery**
-
-$$\MI(\text{cortical activity};\text{EMG below the lesion})\quad\text{per session}$$
-
-A quantitative marker of how much descending information reaches the muscles:
-
-- across weeks of rehabilitation;
-- with stimulation on and off within one session, as a paired comparison;
-- per muscle, to map which pathways recover first.
-
-::: {.proposal}
-**Open point**: I do not know your recording configurations. The number of repetitions per stimulation setting determines what is feasible.
-:::
-
----
-
-## Cell Cultures
+## Code and Documentation
 
 ::: {.columns}
-::: {.column width="50%"}
-**Stimulus encoding**
+::: {.column width="56%"}
+```bash
+git clone https://github.com/eurecom-probai/alice
+cd alice
+uv sync --locked
+```
 
-$\MI(\text{stimulus};\text{response})$ and capacity for a set of stimulation sites or patterns. How many stimuli can the culture distinguish? Does that number change with maturation or treatment?
-
-**Dose-response**
-
-The NF-$\kappa$B analysis applies directly: a few doses, a time-resolved response, about a thousand samples per dose.
+- **Code**: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice)
+- **Documentation**: [eurecom-probai.github.io/alice](https://eurecom-probai.github.io/alice/)
+- **Model**: 🤗 [eurecom-probai/alice-1.0-base](https://huggingface.co/eurecom-probai/alice-1.0-base)
+- **Tutorial**: `notebooks/alice_mi_tutorial.ipynb`
+- **Paper**: [arXiv:2609.34962](https://arxiv.org/abs/2609.34962)
 :::
-::: {.column width="50%"}
-**Network organization over time**
+::: {.column width="44%"}
+![](figures/alice_banner.png){.nostretch width=100%}
 
-O-information across electrodes or regions of interest, per recording day. Does the culture move from independent activity to redundant, synchronized activity? Do synergistic interactions appear?
-
-::: {.proposal}
-**Open point**: few wells, many cells or events per well. Is the sample a well, a cell, or an event? The answer changes the question, and it belongs to the people who run the experiments.
+::: {.bio-conclusion}
+Free for noncommercial use (PolyForm Noncommercial license).
 :::
 :::
-:::
-
-# Conclusions
-
-## In Summary
-
-**One pretrained model** provides mutual information estimates from a table of a few hundred samples, with no training.
-
-::: {.tight}
-| | What it measures | Result |
-|---|---|---|
-| Benchmark | MI | Lowest error at every budget; half the error of the best competitor at 1k |
-| Mouse cortex | Redundancy and synergy | Redundancy across areas depends on novelty |
-| Signaling | Channel capacity | 1.3 bits, in the first response peak |
-| DNA | MI profile | TATA-box located with 1,024 sequences |
 :::
 
-**To use it**: build the table, call `estimate_mi_fast`, compute profiles, match context sizes, run a shuffled control.
-
-::: {.proposal}
-**What I am looking for**: one dataset per line of work, with one question whose answer you know and one whose answer you do not.
-:::
 
 ---
 
-## References
+## Conclusions
 
-::: {.tight}
-1. Franzese, Rossi, Michiardi, *ALICE: In-context, Zero-shot, Mutual Information Estimation*, arXiv:2609.34962, 2026
-2. Franzese et al., *MINDE: Mutual Information Neural Diffusion Estimation*, ICLR 2024
-3. Bounoua et al., *S$\Omega$I: Score-based O-Information Estimation*, ICML 2024
-4. Czyż et al., *Beyond Normal: On the Evaluation of Mutual Information Estimators*, NeurIPS 2023
-5. Hu et al., *InfoAtlas: A Foundation Model for Zero-Shot Statistical Dependence Estimate*, ICML 2026
-6. Jetka et al., *Information-theoretic analysis of multivariate single-cell signaling responses*, PLOS Computational Biology 2019
-7. Rosas et al., *Quantifying high-order interdependencies via multivariate extensions of the mutual information*, Physical Review E 2019
-8. Venkatesh et al., *Gaussian Partial Information Decomposition: Bias Correction and Application to High-dimensional Data*, NeurIPS 2023
-9. Schreiber, *Measuring Information Transfer*, Physical Review Letters 2000
-10. Allen Institute, *Visual Behavior Neuropixels* dataset
+- **Mutual information** measures how much one quantity tells about another, for any kind of dependence.
+- **ALICE** estimates it from a few hundred samples, with one pretrained model and no training.
+- It learned to do so from **synthetic data only**, and it works on neural recordings, single cells, and DNA.
+
+::: {style="text-align:center; margin-top:1.2em;"}
+![](figures/alice_banner.png){.nostretch width=55%}
+
+**Thank you!**
 :::
-
-**Code and model**: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice) · `eurecom-probai/alice-1.0-base`
