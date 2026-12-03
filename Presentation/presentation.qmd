@@ -394,7 +394,7 @@ $$\mathcal{L}(\theta)=\E_{p,\,\cC,\,z_0,\,t,\,\epsilon,\,m}\left[\frac{1}{\norm{
 :::
 
 - $p$: a synthetic task. $\cC$: $n$ clean samples of $p$. $z_t=(1-t)z_0+t\epsilon$ on the coordinates where $m=1$.
-- The network predicts the **velocity** $z_0-\epsilon$, a rescaled denoiser: $v_t(z)=(D_t(z)-z)/t$. The target has no $1/t$ factor: no singularity as $t\to0$.
+- The network predicts the **velocity** $z_0-\epsilon$: a rescaled denoiser, $v_t=(D_t-z_t)/t$. Its target has no $1/t$ factor: no singularity as $t\to0$.
 - **Mask** $m\in\{0,1\}^d$, an input of the network: all coordinates noised (35%), one block noised and the other clean (30%), a random subset of coordinates otherwise.
 
 ::: {.bio-conclusion}
@@ -2047,80 +2047,6 @@ In-context denoising as retrieval (Smart et al., 2025): the context samples are 
 
 ---
 
-## Architecture: Any Number of Rows
-
-::: {.columns}
-::: {.column width="44%"}
-![](figures/tikz_induced_latents.png){.nostretch width=84%}
-:::
-::: {.column width="56%"}
-- **One token per entry of the table**: $n\times d$ tokens for the context, $d$ for the query.
-- Each column is summarized by $K=128$ **induced latents**, through two cross-attentions (CA).
-- The depth of the Transformer runs on the latents: the cost is **linear in the number of rows** $n$.
-
-
-::: {.bio-conclusion}
-Every weight is shared across rows and columns. A larger table has more tokens, and the same parameters (85M for ALICE Base).
-:::
-:::
-:::
-
----
-
-## Architecture: Any Number of Columns
-
-::: {.columns}
-::: {.column width="34%"}
-![](figures/tikz_relation_graph.png){.nostretch width=92%}
-:::
-::: {.column width="66%"}
-**How do the columns talk to each other?** Their dependence changes with every distribution.
-
-- **Relation graph**: one node per column, edges measured from the context.
-- An edge is the covariance, over the context rows, of learned nonlinear features of two columns.
-- **Graph attention**: information flows between two columns along their edge. Independent columns: an edge close to zero.
-
-:::
-:::
-
-::: {.bio-conclusion}
-The weights of the graph are shared across all pairs of columns: the same model works at joint width 2 and at joint width 100.
-:::
-
----
-
-## The Relation Graph, in Formulas
-
-Two learned feature maps $\ell,r:\bbR\to\bbR^{R}$ ($R=16$), shared across columns and rows, centered over the context:
-
-::: {style="font-size:0.8em;"}
-$$c_{ij}=\frac{1}{2n}\sum_{k=1}^{n}\Big(\tilde\ell_i^{(k)}\odot\tilde r_j^{(k)}+\tilde r_i^{(k)}\odot\tilde\ell_j^{(k)}\Big)\in\bbR^{R}$$
-:::
-
-A signed, gated edge for every head $h$, and the message received by column $i$:
-
-::: {style="font-size:0.8em;"}
-$$A_{ij}^{(h)}=\tanh\!\big(w_s^{(h)\top} c_{ij}+b_s^{(h)}\big)\,\sigma\!\big(w_g^{(h)\top} c_{ij}+b_g^{(h)}\big),\qquad u_i^{(h)}=\frac{\sum_{j\ne i}A_{ij}^{(h)}\,\mathbf{r}_j^{(h)}}{\max\!\big(1,\sum_{j\ne i}|A_{ij}^{(h)}|\big)}$$
-:::
-
-::: {.tight}
-- Identity features: $c_{ij}$ is the empirical correlation. Learned features expose what correlation misses, such as $z_j\approx z_i^2$.
-- Centering: $c_{ij}$ vanishes in expectation under independence. Gates start nearly closed: an independence prior.
-- **Why not softmax attention across columns?** Its weights are dense, nonnegative, and sum to one: independent columns would still exchange information.
-:::
-
----
-
-## Architecture: Design Choices
-
-- **Queries only read.** They enter through cross-attention, and are never keys or values. The context is encoded once and cached, and every query is scored independently of the others.
-- **No positional encoding**, on either axis. The rows are an exchangeable set, and the columns an unordered set. Any context length is accepted, also beyond the training window.
-- **One token per scalar**: $[\text{value},\,\phi(t),\,m_i,\,\text{type}]$, with sinusoidal time features $\phi(t)$, lifted by one shared projection.
-- **Rank normalization.** Each column is mapped to $\mathcal{N}(0,1)$ through its empirical CDF, fit on the context. Monotone transforms of single coordinates are absorbed, as the invariance of MI requires.
-- **Boundary parameterization.** The MI weight diverges as $t\to0$, where all the velocities must coincide. The network satisfies this by construction: any violation would be a positive bias where the weight is largest.
-
----
-
 ## Model Family and Training
 
 ::: {.columns}
@@ -2459,6 +2385,80 @@ Free for noncommercial use (PolyForm Noncommercial license).
 :::
 
 # Backup Slides {.center}
+
+## Architecture: Any Number of Rows
+
+::: {.columns}
+::: {.column width="44%"}
+![](figures/tikz_induced_latents.png){.nostretch width=84%}
+:::
+::: {.column width="56%"}
+- **One token per entry of the table**: $n\times d$ tokens for the context, $d$ for the query.
+- Each column is summarized by $K=128$ **induced latents**, through two cross-attentions (CA).
+- The depth of the Transformer runs on the latents: the cost is **linear in the number of rows** $n$.
+
+
+::: {.bio-conclusion}
+Every weight is shared across rows and columns. A larger table has more tokens, and the same parameters (85M for ALICE Base).
+:::
+:::
+:::
+
+---
+
+## Architecture: Any Number of Columns
+
+::: {.columns}
+::: {.column width="34%"}
+![](figures/tikz_relation_graph.png){.nostretch width=92%}
+:::
+::: {.column width="66%"}
+**How do the columns talk to each other?** Their dependence changes with every distribution.
+
+- **Relation graph**: one node per column, edges measured from the context.
+- An edge is the covariance, over the context rows, of learned nonlinear features of two columns.
+- **Graph attention**: information flows between two columns along their edge. Independent columns: an edge close to zero.
+
+:::
+:::
+
+::: {.bio-conclusion}
+The weights of the graph are shared across all pairs of columns: the same model works at joint width 2 and at joint width 100.
+:::
+
+---
+
+## The Relation Graph, in Formulas
+
+Two learned feature maps $\ell,r:\bbR\to\bbR^{R}$ ($R=16$), shared across columns and rows, centered over the context:
+
+::: {style="font-size:0.8em;"}
+$$c_{ij}=\frac{1}{2n}\sum_{k=1}^{n}\Big(\tilde\ell_i^{(k)}\odot\tilde r_j^{(k)}+\tilde r_i^{(k)}\odot\tilde\ell_j^{(k)}\Big)\in\bbR^{R}$$
+:::
+
+A signed, gated edge for every head $h$, and the message received by column $i$:
+
+::: {style="font-size:0.8em;"}
+$$A_{ij}^{(h)}=\tanh\!\big(w_s^{(h)\top} c_{ij}+b_s^{(h)}\big)\,\sigma\!\big(w_g^{(h)\top} c_{ij}+b_g^{(h)}\big),\qquad u_i^{(h)}=\frac{\sum_{j\ne i}A_{ij}^{(h)}\,\mathbf{r}_j^{(h)}}{\max\!\big(1,\sum_{j\ne i}|A_{ij}^{(h)}|\big)}$$
+:::
+
+::: {.tight}
+- Identity features: $c_{ij}$ is the empirical correlation. Learned features expose what correlation misses, such as $z_j\approx z_i^2$.
+- Centering: $c_{ij}$ vanishes in expectation under independence. Gates start nearly closed: an independence prior.
+- **Why not softmax attention across columns?** Its weights are dense, nonnegative, and sum to one: independent columns would still exchange information.
+:::
+
+---
+
+## Architecture: Design Choices
+
+- **Queries only read.** They enter through cross-attention, and are never keys or values. The context is encoded once and cached, and every query is scored independently of the others.
+- **No positional encoding**, on either axis. The rows are an exchangeable set, and the columns an unordered set. Any context length is accepted, also beyond the training window.
+- **One token per scalar**: $[\text{value},\,\phi(t),\,m_i,\,\text{type}]$, with sinusoidal time features $\phi(t)$, lifted by one shared projection.
+- **Rank normalization.** Each column is mapped to $\mathcal{N}(0,1)$ through its empirical CDF, fit on the context. Monotone transforms of single coordinates are absorbed, as the invariance of MI requires.
+- **Boundary parameterization.** The MI weight diverges as $t\to0$, where all the velocities must coincide. The network satisfies this by construction: any violation would be a positive bias where the weight is largest.
+
+---
 
 ## Information Theory in Your Lab
 
