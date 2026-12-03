@@ -1,9 +1,12 @@
 # alicetalk
 
-Quarto (reveal.js) talk on **using ALICE**, the zero-shot mutual-information
-estimator, on neuroscience data. Audience: a lab working on brain-machine
-interfaces and spinal cord injury recovery, with one member working on cell
-cultures.
+Quarto (reveal.js) talk on **ALICE**, the zero-shot mutual-information
+estimator.
+
+Branch `musecomtalk`: the technical version, for an audience with no biology
+background. It covers the methodology, the architecture, and the benchmark
+results; the applications to biological data are backup slides. The version
+for a neuroscience lab is on `main`.
 
 ## Layout
 

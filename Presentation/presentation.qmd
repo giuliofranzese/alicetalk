@@ -113,7 +113,7 @@ include-in-header:
 ::: {style="text-align:center;"}
 ![](figures/alice_banner.png){.nostretch width=82%}
 
-**Mutual information without training, and how to use it on your recordings**
+**Mutual information without training: method, architecture, and benchmarks**
 
 **Giulio Franzese** · Simone Rossi · Pietro Michiardi
 
@@ -125,20 +125,6 @@ include-in-header:
 :::
 
 ---
-
-## Information Theory in Your Lab
-
-"How much does A tell us about B?" **Shannon's answer** (1948): **Mutual Information**.
-
-| Question | Setting |
-|---|---|
-| How much does the array tell us about the intended movement? | BMI decoding |
-| Which channels carry that information, and at which latency? | Electrode selection |
-| How many motor outputs can a stimulation protocol select? | Spinal stimulation |
-| How much cortical information reaches the muscles below the lesion? | Recovery |
-| Do areas, muscles, or electrodes act redundantly or synergistically? | Networks, cultures |
-
-**The challenge**: these quantities are hard to estimate from a few hundred trials.
 
 # Introduction
 
@@ -156,11 +142,11 @@ $X$ and $Y$ can be vectors: a whole population, a whole trajectory.
 ## Mutual Information as a Fundamental Measure
 
 - **Zero if and only if $X$ and $Y$ are independent.** Correlation = 0 is compatible with strong nonlinear dependence.
-- **Invariant to invertible transformations**: $\MI(f(X);Y)=\MI(X;Y)$. Log-transforming firing rates, z-scoring, or changing units has no effect.
+- **Invariant to invertible transformations**: $\MI(f(X);Y)=\MI(X;Y)$. Rescaling, changing units, or any other reparametrization has no effect.
 - **A ceiling for every decoder**: no decoder can extract more than $\MI(X;Y)$ about $X$ from $Y$.
 
 ::: {.bio-conclusion}
-**BMI translation**: the intended movement is the message, and the recorded activity is the received signal. $\MI(\text{movement};\text{activity})$ is the information on the array, in bits. Decoding accuracy tells how much of it one specific decoder uses.
+**Channel view**: $X$ is the message, and $Y$ is the received signal. $\MI(X;Y)$ is the information available at the receiver. The accuracy of a decoder tells how much of it that specific decoder uses.
 :::
 
 ---
@@ -249,11 +235,11 @@ In MINDE, we train a neural network to be these denoisers: state of the art on d
 - a training run that can fail
 :::
 ::: {.column width="50%"}
-**What an experiment provides**
+**What many problems provide**
 
-- a few hundred trials per session
-- hundreds of questions: per channel, per area, per window, per day
-- a different distribution every session
+- a few hundred to a few thousand samples
+- hundreds of questions: per feature, per layer, per time window
+- a different distribution for every question
 :::
 :::
 
@@ -293,7 +279,7 @@ In MINDE, we train a neural network to be these denoisers: state of the art on d
   <text x="575" y="160" text-anchor="middle" font-size="15" fill="#2c6fad">ALICE: memory limits the number of samples</text>
   <text x="570" y="272" text-anchor="middle" font-size="34" font-weight="700" fill="#2c6fad">ALICE</text>
   <text x="570" y="306" text-anchor="middle" font-size="20" fill="#1a3a5c">complex distributions, scarce data</text>
-  <text x="570" y="336" text-anchor="middle" font-size="17" fill="#1a3a5c">a few hundred trials · tens of channels</text>
+  <text x="570" y="336" text-anchor="middle" font-size="17" fill="#1a3a5c">a few hundred samples · tens of dimensions</text>
   <text x="570" y="368" text-anchor="middle" font-size="17" fill="#2c6fad">no training, no tuning</text>
   <!-- where applications live -->
   <path d="M362,214 A36,36 0 0 1 426,214 A36,36 0 0 1 490,214 A36,36 0 0 1 554,214 A36,36 0 0 1 618,214 A36,36 0 0 1 682,214 A36,36 0 0 1 746,214 A36,36 0 0 1 810,214 A36,36 0 0 1 874,214 A36,36 0 0 1 938,214 A36,36 0 0 1 938,272 A36,36 0 0 1 938,331 A36,36 0 0 1 938,390 A36,36 0 0 1 938,448 A36,36 0 0 1 874,448 A36,36 0 0 1 810,448 A36,36 0 0 1 746,448 A36,36 0 0 1 682,448 A36,36 0 0 1 618,448 A36,36 0 0 1 554,448 A36,36 0 0 1 490,448 A36,36 0 0 1 426,448 A36,36 0 0 1 362,448 A36,36 0 0 1 362,390 A36,36 0 0 1 362,331 A36,36 0 0 1 362,272 A36,36 0 0 1 362,214 Z" fill="#7B5EA7" fill-opacity="0.07" stroke="#7B5EA7" stroke-width="3" stroke-linejoin="round"/>
@@ -399,6 +385,22 @@ A different distribution at every step: to predict well, our model must infer th
 
 No MI labels are needed, and none are used.
 :::
+:::
+
+---
+
+## The Training Objective
+
+::: {style="font-size:0.9em;"}
+$$\mathcal{L}(\theta)=\E_{p,\,\cC,\,z_0,\,t,\,\epsilon,\,m}\left[\frac{1}{\norm{m}_1}\,\norm{m\odot\big(v_\theta(z_t,t,m;\cC)-(z_0-\epsilon)\big)}^2\right]$$
+:::
+
+- $p$: a synthetic task. $\cC$: $n$ clean samples of $p$. $z_t=(1-t)z_0+t\epsilon$ on the coordinates where $m=1$.
+- The network predicts the **velocity** $z_0-\epsilon$, a rescaled denoiser: $v_t(z)=(D_t(z)-z)/t$. The target has no $1/t$ factor: no singularity as $t\to0$.
+- **Mask** $m\in\{0,1\}^d$, an input of the network: all coordinates noised (35%), one block noised and the other clean (30%), a random subset of coordinates otherwise.
+
+::: {.bio-conclusion}
+**The minimizer** is the posterior-predictive velocity $v^\star=\E[z_0-\epsilon\mid z_t,m,\cC]$: the Bayes-optimal answer given the context. As $n\to\infty$ it converges to the velocity of the true distribution, and the MI estimator becomes exact.
 :::
 
 ---
@@ -2033,6 +2035,20 @@ Every task is a joint distribution of $(X,Y)$, cheap to sample, with no MI label
 
 ---
 
+## Why Can Attention Do This?
+
+One step of softmax attention is one retrieval step of a dense associative memory (Ramsauer et al., 2021):
+
+$$x\;\leftarrow\;\sum_{k=1}^{n}\operatorname{softmax}_k\!\big(\beta\,\langle x, z^{(k)}\rangle\big)\,z^{(k)}$$
+
+In-context denoising as retrieval (Smart et al., 2025): the context samples are the stored patterns, and the noisy query is the probe. The output is a kernel-weighted average of the context: an estimate of the posterior mean.
+
+- **Gaussian context**: the Bayes-optimal denoiser is affine in the query, and one attention layer realizes it exactly.
+- **The temperature plays the role of the noise level**: at high noise, the context mean; at low noise, the nearest samples.
+- **Multimodal or heavy-tailed context**: one step is no longer optimal, and depth is needed. This is the regime of our corpus, and the reason why our model is deep.
+
+---
+
 ## Architecture: Any Number of Rows
 
 ::: {.columns}
@@ -2075,6 +2091,72 @@ The weights of the graph are shared across all pairs of columns: the same model 
 
 ---
 
+## The Relation Graph, in Formulas
+
+Two learned feature maps $\ell,r:\bbR\to\bbR^{R}$ ($R=16$), shared across columns and rows, centered over the context:
+
+::: {style="font-size:0.8em;"}
+$$c_{ij}=\frac{1}{2n}\sum_{k=1}^{n}\Big(\tilde\ell_i^{(k)}\odot\tilde r_j^{(k)}+\tilde r_i^{(k)}\odot\tilde\ell_j^{(k)}\Big)\in\bbR^{R}$$
+:::
+
+A signed, gated edge for every head $h$, and the message received by column $i$:
+
+::: {style="font-size:0.8em;"}
+$$A_{ij}^{(h)}=\tanh\!\big(w_s^{(h)\top} c_{ij}+b_s^{(h)}\big)\,\sigma\!\big(w_g^{(h)\top} c_{ij}+b_g^{(h)}\big),\qquad u_i^{(h)}=\frac{\sum_{j\ne i}A_{ij}^{(h)}\,\mathbf{r}_j^{(h)}}{\max\!\big(1,\sum_{j\ne i}|A_{ij}^{(h)}|\big)}$$
+:::
+
+::: {.tight}
+- Identity features: $c_{ij}$ is the empirical correlation. Learned features expose what correlation misses, such as $z_j\approx z_i^2$.
+- Centering: $c_{ij}$ vanishes in expectation under independence. Gates start nearly closed: an independence prior.
+- **Why not softmax attention across columns?** Its weights are dense, nonnegative, and sum to one: independent columns would still exchange information.
+:::
+
+---
+
+## Architecture: Design Choices
+
+- **Queries only read.** They enter through cross-attention, and are never keys or values. The context is encoded once and cached, and every query is scored independently of the others.
+- **No positional encoding**, on either axis. The rows are an exchangeable set, and the columns an unordered set. Any context length is accepted, also beyond the training window.
+- **One token per scalar**: $[\text{value},\,\phi(t),\,m_i,\,\text{type}]$, with sinusoidal time features $\phi(t)$, lifted by one shared projection.
+- **Rank normalization.** Each column is mapped to $\mathcal{N}(0,1)$ through its empirical CDF, fit on the context. Monotone transforms of single coordinates are absorbed, as the invariance of MI requires.
+- **Boundary parameterization.** The MI weight diverges as $t\to0$, where all the velocities must coincide. The network satisfies this by construction: any violation would be a positive bias where the weight is largest.
+
+---
+
+## Model Family and Training
+
+::: {.columns}
+::: {.column width="46%"}
+| | Small | Base |
+|---|---|---|
+| Hidden dimension | 384 | 768 |
+| Layers | 5 | 6 |
+| Attention heads | 8 | 12 |
+| Induced latents $K$ | 128 | 128 |
+| Relation features $R$ | 16 | 16 |
+| **Parameters** | **19M** | **85M** |
+| Training, 2 H200 GPUs | 2 d 22 h | 5 d 10 h |
+
+::: {.small}
+The parameter count does not depend on the joint width or on the context length.
+:::
+:::
+::: {.column width="54%"}
+- Each step: **128 distributions**, all of the same joint width, one context from each.
+- Context length: uniform between 128 and the training window. One set of weights for every context length.
+- **Phase 1**: 500,000 steps, window of 1,024 samples, cosine decay.
+- **Phase 2**: 60,000 steps, window of 2,048 samples, constant learning rate.
+- AdamW, peak learning rate $3\cdot10^{-4}$ (Base), bf16 mixed precision.
+- No MI label and no density at any point.
+
+::: {.small}
+For comparison, to our understanding InfoAtlas requires 2 weeks on 16 H800 GPUs.
+:::
+:::
+:::
+
+---
+
 ## At Inference
 
 ::: {.columns}
@@ -2082,7 +2164,7 @@ The weights of the graph are shared across all pairs of columns: the same model 
 ![](figures/tikz_inference.png){.nostretch width=100%}
 :::
 ::: {.column width="54%"}
-Your data is the context. Nothing is trained.
+The dataset is the context. Nothing is trained.
 
 1. Split the rows: context and evaluation samples.
 2. Encode the context **once**.
@@ -2103,7 +2185,7 @@ $$\widehat{\MI}(X;Y)=\frac{1}{N}\sum_{i=1}^{N}\frac{1-t_i}{t_i^3}\Big[\norm{\hat
 Velocity: a rescaled denoiser, $v_t(x)=(D_t(x)-x)/t$. It is the quantity used in the paper and in the code.
 :::
 
----
+# Results on Benchmarks {.center}
 
 ## Does It Work?
 
@@ -2146,6 +2228,47 @@ Error against inference compute. Labels: number of samples given to ALICE.
 
 ---
 
+## All Estimators, Matched Budgets
+
+::: {.columns}
+::: {.column width="52%"}
+::: {.tight style="font-size:0.62em;"}
+| | Estimator | 1k | 5k | 10k |
+|---|---|---|---|---|
+| Zero-shot | **ALICE Base** | **0.092** | **0.063** | **0.060** |
+| | ALICE Small | 0.101 | 0.103 | 0.104 |
+| | InfoAtlas | 0.253 | 0.271 | 0.276 |
+| Trained | MINDE | 0.353 | 0.070 | 0.065 |
+| | MINE | 0.248 | 0.117 | 0.108 |
+| | InfoNCE | 0.887 | 0.123 | 0.083 |
+| | D-V | 1.229 | 0.279 | 0.144 |
+| | NWJ | >10 | 1.261 | 0.130 |
+| Classical | KSG | 0.288 | 0.240 | 0.219 |
+| | LNN | 4.864 | 4.966 | 4.970 |
+| | CCA | 0.195 | 0.192 | 0.181 |
+:::
+
+::: {.small}
+Mean absolute error over the 40 tasks, in nats.
+:::
+:::
+::: {.column width="48%"}
+::: {.tight}
+**Protocol**
+
+- Every estimator receives the same $N$ samples of each task.
+- **ALICE**: 64 query samples, a context of the remaining $N-64$, and 64 noise levels per query. Mean over 8 context draws.
+- **InfoAtlas**: zero-shot, on the same contexts.
+- **Neural estimators**: trained and tuned on the $N$ samples of each task. Mean over 5 seeds.
+- **Classical estimators**: fit on the $N$ samples.
+
+The trained estimators need the step from 1k to 5k samples to become usable.
+:::
+:::
+:::
+
+---
+
 ## The Landscape, in Numbers
 
 The same two axes on the benchmark. Mean absolute error in nats.
@@ -2177,6 +2300,181 @@ The same two axes on the benchmark. Mean absolute error in nats.
 ::: {.small}
 **Classical**: fails on wide tasks at every budget (on width up to 4, KSG is at 0.06 with 1k samples and 0.03 with 10k). **Trained**: the best on wide tasks at 10k, unusable at 1k. **ALICE**: below 0.16 nats in the four quadrants.
 :::
+
+## Model Size and Longer Contexts
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.tight}
+| | Tasks | 1k | 5k | 10k |
+|---|---|---|---|---|
+| **ALICE Base** | width 2 to 10 | 0.079 | 0.057 | 0.054 |
+| | width 50, 100 | 0.153 | 0.090 | 0.086 |
+| **ALICE Small** | width 2 to 10 | 0.081 | 0.077 | 0.074 |
+| | width 50, 100 | 0.197 | 0.228 | 0.241 |
+| **InfoAtlas** | width 2 to 10 | 0.100 | 0.117 | 0.123 |
+| | width 50, 100 | 0.978 | 0.998 | 1.000 |
+:::
+
+::: {.small}
+Mean absolute error in nats: 33 tasks of joint width up to 10, and 7 tasks of width 50 and 100.
+:::
+:::
+::: {.column width="50%"}
+- The training window is 2,048 samples: the 5k and 10k columns are **extrapolation** in context length.
+- **Base** keeps improving with the context, and most on the wide tasks.
+- **Small** matches Base on the narrow tasks, and degrades on the wide ones: the two sizes differ on the wide tasks alone.
+- **Compute**, with a budget of 8,192 samples: Small 0.105 nats for $4.1\cdot10^{12}$ FLOPs per task, Base 0.060 for $1.6\cdot10^{13}$, InfoAtlas 0.274 for $1.9\cdot10^{13}$.
+:::
+:::
+
+---
+
+## Where Does It Fail?
+
+ALICE Base with 10k samples: **35 of the 40 tasks** are within 0.1 nats of the ground truth, and the mean signed error is $-0.005$ nats. There is no global bias.
+
+Two groups of tasks carry the error:
+
+::: {.tight}
+| Group | Error | Joint width |
+|---|---|---|
+| **Spiral embeddings** | under-estimated by 0.43 and 0.44 nats | 6 and 10 |
+| | under-estimated by 0.18 nats | 50 |
+| **Dense multivariate normals** | over-estimated by 0.15 nats | 50 |
+| | over-estimated by 0.23 nats | 100 |
+:::
+
+ALICE Small shares both failure modes, with larger magnitudes.
+
+---
+
+## Self-Consistency: No Ground Truth Needed
+
+Identities that MI satisfies for **every** distribution (Song and Ermon, 2020). $A\in\bbR^{N}$ is a sample, and $B_r$ its first $r$ coordinates.
+
+::: {.tight}
+| Test | Identity | Ideal |
+|---|---|---|
+| **Baseline** | $r\mapsto\MI(A;B_r)$ is non-decreasing, and $\MI(A;B_0)=0$ | normalized curve from 0 to 1 |
+| **Data processing** | $\MI(A;[B_{r+k},B_r])=\MI(A;B_{r+k})$ | ratio 1 |
+| **Additivity** | $\MI([A^1,A^2];[B^1_r,B^2_r])=2\,\MI(A^1;B^1_r)$, with $A^1,A^2$ independent | ratio 1 |
+:::
+
+::: {.tight}
+- $B_r$ is a function of $A$: both sides are infinite. We estimate the two sides with shared randomness, and report their **ratio**.
+- A zero control completes the tests: two independent Gaussian blocks, with $\MI=0$.
+- Run on the 40 benchmark tasks, all absent from the training corpus. Every test is built from one matrix of samples: the same code applies to any dataset.
+:::
+
+---
+
+## Self-Consistency: Results
+
+![](figures/consistency_main_v1.png){.nostretch width=55% fig-align="center"}
+
+::: {.tight}
+- Contexts of 1,024 (blue) and 4,096 samples (orange). Points: tasks. Lines: medians.
+- **Joint width up to 10** (33 tasks): the identities hold. Median data-processing ratio 1.01, median additivity ratio 0.90, zero control below 0.05 nats.
+- **Sparse tasks of width 50**: the additivity ratio drops to 0.58.
+- **Dense normals**: over-estimation. Data-processing ratio 2.8 at the median, zero control at 0.66 nats.
+- A context four times larger leaves both failures in place: they are properties of the model.
+:::
+
+::: {.bio-conclusion}
+The same weak points as the benchmark with ground truth, located without any ground truth: a label-free check on new data.
+:::
+
+# Using ALICE {.center}
+
+## In Code
+
+One table: rows are samples, columns are variables, split into an $X$ block and a $Y$ block.
+
+```python
+import math, torch
+from alice import load_model, estimate_mi_fast
+
+model = load_model("eurecom-probai/alice-1.0-base", device="cuda")
+
+joint = torch.cat([x, y], dim=1)            # (n_samples, d_x + d_y), raw values
+d_x = x.shape[1]
+
+mi, se = estimate_mi_fast(
+    model, joint,
+    slice(0, d_x),                 # X block
+    slice(d_x, joint.shape[1]),    # Y block
+    n_context=512,                 # rows that determine the distribution
+    return_std=True,               # Monte Carlo standard error
+)
+print(f"I(X;Y) = {mi / math.log(2):.2f} ± {se / math.log(2):.2f} bits")
+```
+
+One estimate costs a few forward passes, so a loop gives a whole profile:
+
+```python
+profile = [estimate_mi_fast(model, torch.cat([x, y_at(w)], dim=1),
+                            slice(0, d_x), slice(d_x, d_x + d_y), n_context=512)
+           for w in windows]       # time windows, lags, features, layers
+```
+
+---
+
+## Code and Documentation
+
+::: {.columns}
+::: {.column width="56%"}
+```bash
+git clone https://github.com/eurecom-probai/alice
+cd alice
+uv sync --locked
+```
+
+- **Code**: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice)
+- **Documentation**: [eurecom-probai.github.io/alice](https://eurecom-probai.github.io/alice/)
+- **Model**: 🤗 [eurecom-probai/alice-1.0-base](https://huggingface.co/eurecom-probai/alice-1.0-base)
+- **Tutorial**: `notebooks/alice_mi_tutorial.ipynb`
+- **Paper**: [arXiv:2609.34962](https://arxiv.org/abs/2609.34962)
+:::
+::: {.column width="44%"}
+![](figures/alice_banner.png){.nostretch width=100%}
+
+::: {.bio-conclusion}
+Free for noncommercial use (PolyForm Noncommercial license).
+:::
+:::
+:::
+
+
+---
+
+## Conclusions
+
+- **Method**: a frozen Transformer maps a set of samples and a noisy query to the denoiser of their distribution. MI is the disagreement between three such denoisers.
+- **Architecture**: one token per scalar, induced latents for any number of rows, a relation graph for any number of columns. One set of 85M weights for every width and every context length.
+- **Training**: 980,000 synthetic distributions, no MI labels, no real data.
+- **Benchmarks**: the lowest error at every budget on the 40 tasks, and less than half the error of every other estimator with 1k samples.
+- **Limits**: spirals and wide dense Gaussians, detectable without ground truth by self-consistency tests.
+
+::: {style="text-align:center; margin-top:0.6em;"}
+**Thank you!**
+:::
+
+# Backup Slides {.center}
+
+## Information Theory in Your Lab
+
+"How much does A tell us about B?" **Shannon's answer** (1948): **Mutual Information**.
+
+| Question | Setting |
+|---|---|
+| How much does the array tell us about the intended movement? | BMI decoding |
+| Which channels carry that information, and at which latency? | Electrode selection |
+| How many motor outputs can a stimulation protocol select? | Spinal stimulation |
+| How much cortical information reaches the muscles below the lesion? | Recovery |
+| Do areas, muscles, or electrodes act redundantly or synergistically? | Networks, cultures |
+
+**The challenge**: these quantities are hard to estimate from a few hundred trials.
 
 # Application 1: Mouse Visual Cortex {.center}
 
@@ -2379,79 +2677,4 @@ The whole dataset has 2,994 sequences: an order of magnitude below what trained 
 The trained competitor (INFO-SEDD, a discrete diffusion estimator) reports a single peak, with a substantially higher bias floor.
 :::
 :::
-:::
-
-# Using ALICE {.center}
-
-## In Code
-
-One table: rows are samples, columns are variables, split into an $X$ block and a $Y$ block.
-
-```python
-import math, torch
-from alice import load_model, estimate_mi_fast
-
-model = load_model("eurecom-probai/alice-1.0-base", device="cuda")
-
-joint = torch.cat([x, y], dim=1)            # (n_samples, d_x + d_y), raw values
-d_x = x.shape[1]
-
-mi, se = estimate_mi_fast(
-    model, joint,
-    slice(0, d_x),                 # X block
-    slice(d_x, joint.shape[1]),    # Y block
-    n_context=512,                 # rows that determine the distribution
-    return_std=True,               # Monte Carlo standard error
-)
-print(f"I(X;Y) = {mi / math.log(2):.2f} ± {se / math.log(2):.2f} bits")
-```
-
-One estimate costs a few forward passes, so a loop gives a whole profile:
-
-```python
-profile = [estimate_mi_fast(model, torch.cat([x, y_at(w)], dim=1),
-                            slice(0, d_x), slice(d_x, d_x + d_y), n_context=512)
-           for w in windows]       # time windows, lags, channels, sessions
-```
-
----
-
-## Code and Documentation
-
-::: {.columns}
-::: {.column width="56%"}
-```bash
-git clone https://github.com/eurecom-probai/alice
-cd alice
-uv sync --locked
-```
-
-- **Code**: [github.com/eurecom-probai/alice](https://github.com/eurecom-probai/alice)
-- **Documentation**: [eurecom-probai.github.io/alice](https://eurecom-probai.github.io/alice/)
-- **Model**: 🤗 [eurecom-probai/alice-1.0-base](https://huggingface.co/eurecom-probai/alice-1.0-base)
-- **Tutorial**: `notebooks/alice_mi_tutorial.ipynb`
-- **Paper**: [arXiv:2609.34962](https://arxiv.org/abs/2609.34962)
-:::
-::: {.column width="44%"}
-![](figures/alice_banner.png){.nostretch width=100%}
-
-::: {.bio-conclusion}
-Free for noncommercial use (PolyForm Noncommercial license).
-:::
-:::
-:::
-
-
----
-
-## Conclusions
-
-- **Mutual information** measures how much one quantity tells about another, for any kind of dependence.
-- **ALICE** estimates it from a few hundred samples, with one pretrained model and no training.
-- It learned to do so from **synthetic data only**, and it works on neural recordings, single cells, and DNA.
-
-::: {style="text-align:center; margin-top:1.2em;"}
-![](figures/alice_banner.png){.nostretch width=55%}
-
-**Thank you!**
 :::

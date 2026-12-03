@@ -1,15 +1,19 @@
 # CLAUDE.md
 
-Quarto reveal.js talk on the usage of ALICE (in-context, zero-shot
-mutual-information estimation) for a neuroscience lab. Source:
-`Presentation/presentation.qmd`.
+Quarto reveal.js talk on ALICE (in-context, zero-shot mutual-information
+estimation). Source: `Presentation/presentation.qmd`.
+
+This is the `musecomtalk` branch: the technical version of the talk. The
+neuroscience version lives on `main`.
 
 ## Audience
 
-The host lab works on brain-machine interfaces and spinal cord injury
-recovery; the organizer works on cell cultures in a collaboration with another
-lab. Listeners are experimental neuroscientists. Keep the math to what is
-needed to use the tool, and tie every claim to a concrete recording scenario.
+A technical audience (machine learning, information theory, communications),
+with no biology background. The talk focuses on the methodology, the
+architecture, and the results on benchmarks. The motivation slide for
+experimental labs and the three applications (mouse visual cortex, single-cell
+signaling, DNA promoters) are backup slides after the conclusions: keep them
+there, and keep biology out of the main part.
 
 ## References (submodules, do not edit)
 
@@ -25,8 +29,7 @@ The public API shown in the code slides is `eurecom-probai/alice`
 
 ## Conventions
 
-- Mark clearly which results are published in the paper and which slides are
-  proposals for the host lab's data. Proposals have not been run.
+- Every result shown is published in the paper. Do not add unpublished numbers.
 - Figures are copied into `Presentation/figures/`; keep the paper filename so
   the provenance stays traceable.
 - Render with `quarto render Presentation/presentation.qmd`. On this Windows
