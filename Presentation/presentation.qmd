@@ -273,8 +273,6 @@ In MINDE, we train a neural network to be these denoisers: state of the art on d
   <rect x="102" y="42" width="235" height="416" rx="8" fill="#DDDDDD" fill-opacity="0.9" stroke="#777" stroke-width="2"/>
   <!-- ALICE region -->
   <rect x="102" y="130" width="700" height="328" rx="8" fill="#4A90D9" fill-opacity="0.13" stroke="#2c6fad" stroke-width="3"/>
-  <!-- unlocked quadrant -->
-  <rect x="349" y="204" width="441" height="204" rx="8" fill="#4A90D9" fill-opacity="0.22" stroke="#2c6fad" stroke-width="2" stroke-dasharray="8 5"/>
   <!-- open strip -->
   <rect x="814" y="204" width="134" height="254" rx="8" fill="none" stroke="#AAA" stroke-width="1.5" stroke-dasharray="5 5"/>
   <text x="881" y="318" text-anchor="middle" font-size="19" font-weight="700" fill="#888">open</text>
